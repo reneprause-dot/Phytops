@@ -1,4 +1,4 @@
-# Phytops ERP – Installationsanleitung (Version 1.8.0)
+# Phytops ERP – Installationsanleitung (Version 1.9.0)
 
 Diese Anleitung führt Schritt für Schritt von der Datei `phytops.zip` bis zum ersten Login. Es gibt zwei Betriebsarten:
 
@@ -40,7 +40,7 @@ Die Setup-Datei wird nicht auf Ihrem Rechner gebaut, sondern automatisch von Git
    - **installer**: baut die Windows-Setup-Datei (dauert einige Minuten).
 
 ### A5. Setup-Datei herunterladen
-Im abgeschlossenen Lauf unter **Artifacts** das Paket **Phytops-Setup** herunterladen, ZIP entpacken. Darin liegt `Phytops-Setup-1.8.0.exe`.
+Im abgeschlossenen Lauf unter **Artifacts** das Paket **Phytops-Setup** herunterladen, ZIP entpacken. Darin liegt `Phytops-Setup-1.9.0.exe`.
 Alternativ: ein **Release** anlegen (Releases → Draft a new release); die Exe wird dann automatisch angehängt.
 
 > **Hinweis:** Der Windows-Installer wurde bisher noch nie in der Pipeline gebaut. Falls der Job `installer` fehlschlägt, öffnen Sie das Protokoll des Schritts und schicken Sie mir die Fehlermeldung; die Web-App ist davon unabhängig.
@@ -55,21 +55,30 @@ Alternativ: ein **Release** anlegen (Releases → Draft a new release); die Exe 
 - Ca. 600 MB freier Platz.
 
 ### B2. Interaktive Installation
-1. `Phytops-Setup-1.8.0.exe` mit Doppelklick starten. Die Abfrage der Benutzerkontensteuerung (UAC) mit Administratorkonto bestätigen.
+1. `Phytops-Setup-1.9.0.exe` mit Doppelklick starten. Die Abfrage der Benutzerkontensteuerung (UAC) mit Administratorkonto bestätigen.
 2. Falls SmartScreen „Unbekannter Herausgeber“ meldet: **Weitere Informationen → Trotzdem ausführen**. Der Installer ist nicht signiert (siehe B5).
 3. Installationsordner wählen (Standard `C:\Program Files\Phytops ERP`) und installieren.
 4. Es wird **für alle Benutzer** installiert; Verknüpfungen entstehen auf dem Desktop und im Startmenü.
 
 ### B3. Stille Installation (Softwareverteilung, Gruppenrichtlinie)
 ```
-Phytops-Setup-1.8.0.exe /S
-Phytops-Setup-1.8.0.exe /S /D=D:\Apps\Phytops
+Phytops-Setup-1.9.0.exe /S
+Phytops-Setup-1.9.0.exe /S /D=D:\Apps\Phytops
 ```
 (`/D=` muss der letzte Parameter sein und darf keine Anführungszeichen enthalten.)
 
 ### B4. Update auf eine neue Version
-Die neue Setup-Datei einfach über die alte installieren. Die Daten liegen getrennt im Benutzerprofil (`%APPDATA%\Phytops ERP\data`) und bleiben erhalten. Beim ersten Start einer neuen Version wird der Datenbestand automatisch umgestellt (von 1.6.0 auf 1.7.0 werden die Sachkonten auf SKR03 umgeschlüsselt).
-**Vorher immer sichern:** Administration → Daten & Sicherung → JSON-Export. Dokumente (DMS) und Artikelbilder sind nicht Teil dieser Sicherung; dafür den ZIP-Export unter Dokumente nutzen.
+**Ablauf Windows-Programm**
+1. **Sichern:** Administration → Daten & Sicherung → JSON-Export. Dokumente (DMS) und Artikelbilder sind nicht Teil dieser Sicherung; dafür den ZIP-Export unter Dokumente nutzen.
+2. Die neue Datei `Phytops-Setup-<Version>.exe` aus GitHub herunterladen (Actions → Lauf → Artifacts → `Phytops-Setup`) und mit Administratorrechten (UAC) **über die bestehende Installation** installieren. Stille Installation: `Phytops-Setup-<Version>.exe /S`. Das Programm muss dabei geschlossen sein.
+3. Phytops starten. Die Daten liegen getrennt vom Programm im Benutzerprofil (`%APPDATA%\Phytops ERP\data`), die Installation überschreibt sie nicht und die Deinstallation löscht sie nicht.
+4. **Automatische Datenumstellung (ab 1.9.0):** Erkennt Phytops beim Start, dass der Datenbestand von einer älteren Programmversion stammt, legt es zuerst eine Kopie des unveränderten Standes an (Schlüssel `phytops.standalone.v1.vor-update`, es bleibt die jeweils letzte Kopie), stellt dann die Daten um (neue Tabellen, neue Felder, neue Rechte) und schreibt im Audit Trail den Eintrag „Programmversion aktualisiert“. Bestehende Buchungen, Chargen und der Audit Trail bleiben unverändert und die Hash-Kette bleibt gültig.
+5. **Nach dem Update** in Kontrolle → Testautomation einmal alle Tests ausführen und in Administration die Systemprüfung ansehen.
+
+**Ablauf Web-App (GitHub Pages)**: geänderte Dateien in den Zweig `main` hochladen; GitHub baut und veröffentlicht automatisch. Im Browser einmal **Strg+F5** drücken (der Service Worker lädt danach den neuen Stand); die Version steht oben in der App. Die Daten bleiben im Browser erhalten.
+
+**Wichtig:** Die Setup-Datei ist nicht signiert (siehe B5). Windows Smart App Control oder SmartScreen können daher bei jedem Update erneut blockieren. Eine automatische Update-Funktion gibt es noch nicht; sie wäre erst mit einem signierten Installer sinnvoll.
+Ein Zurückspielen auf eine ältere Version wird nicht unterstützt: ältere Programmversionen kennen die neuen Felder nicht. Im Notfall die JSON-Sicherung in der alten Version einspielen.
 
 ### B5. Hinweise zur Sicherheit
 - Die Daten jedes Windows-Benutzers werden mit Windows DPAPI verschlüsselt und sind nur unter diesem Windows-Konto lesbar. Wechselt der Benutzer oder wird sein Konto neu angelegt, sind die Daten nicht mehr lesbar – daher regelmäßig sichern.

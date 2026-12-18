@@ -8,7 +8,7 @@ const BASE='http://localhost:8765/index.html'; const PW='Start123!';
  const login=async u=>{await page.evaluate(()=>{if(typeof CUR!=='undefined'&&CUR)A.logout()});await page.fill('#lg',u);await page.fill('#lp',PW);await page.click('.lbox .btn.big');await page.waitForSelector('.top');};
  const field=l=>page.locator(`.md label.f:has(> span:has-text("${l}"))`).locator('input,select,textarea').first();
  await page.goto(BASE); await page.waitForSelector('.login'); await login('admin');
- await T('Version 1.8.0 in der App sichtbar',async()=>{if(!(await page.textContent('.brand')).includes('1.8.0'))throw new Error(await page.textContent('.brand'))});
+ await T('Version 1.9.0 in der App sichtbar',async()=>{if(!(await page.textContent('.brand')).includes('1.9.0'))throw new Error(await page.textContent('.brand'))});
  // ---- Freigaben optional
  await T('Freigabe-Workflow Bestellung abschaltbar → automatische Freigabe über Limit',async()=>{
   const r=await page.evaluate(()=>{ as('u_admin',()=>{const s=JSON.parse(JSON.stringify(S.settings));s.appr.po=false;saveSettings(s)});
@@ -35,7 +35,7 @@ const BASE='http://localhost:8765/index.html'; const PW='Start123!';
  await T('Kundenformular: ungültige Leitweg-ID/IBAN werden abgewiesen, gültige gespeichert',async()=>{
   const r=await page.evaluate(()=>{const c=S.partners.find(p=>p.kind==='D'&&p.status==='Freigegeben');const out=[];for(const [k,v] of [['buyerRef','04011000-1234512345-99'],['iban','DE00123'],['einvEmail','kaputt']]){try{savePartner({...c,[k]:v});out.push('kein Fehler '+k)}catch(e){out.push('ok')}}savePartner({...c,buyerRef:'04011000-1234512345-06',einvEmail:'rechnung@apotheke.example',phone:'0221 1'});return out.join(',')});
   if(r!=='ok,ok,ok')throw new Error(r)});
- await T('Kundenformular enthält Abschnitt E-Rechnung',async()=>{await page.evaluate(()=>A.go('customers'));const id=await page.evaluate(()=>S.partners.find(p=>p.kind==='D').id);await page.evaluate(i=>A.form('partner',i),id);const t=await page.textContent('.md');if(!/E-Rechnung \(Empfänger\)|Leitweg-ID/.test(t))throw new Error('fehlt');await page.evaluate(()=>A.close())});
+ await T('Kundenformular enthält Abschnitt E-Rechnung',async()=>{await page.evaluate(()=>A.go('customers'));const id=await page.evaluate(()=>S.partners.find(p=>p.kind==='D').id);await page.evaluate(i=>A.form('partner',i),id);const t=await page.textContent('.md');if(!/E-Rechnung/.test(t))throw new Error('fehlt');await page.evaluate(()=>A.close())});
  // ---- E-Rechnung über UI
  const siId=await page.evaluate(()=>S.si[0].id);
  let xmlPath,pdfPath;

@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const store={};const ls={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
 const RDJ=f=>fs.readFileSync(path.join(__dirname,'../app/js/'+f),'utf8');
-const src=RDJ('skr03.js')+'\n'+RDJ('core.js')+'\n'+RDJ('fibu.js')+'\n'+RDJ('rapid.js').replace("'use strict';",'').replace("if (typeof module !== 'undefined') module.exports = { };","")+'\n'+RDJ('docs.js').split('\n').filter(l=>l.startsWith('const esc')).join('\n')+'\n'+RDJ('testauto.js');
+const src=RDJ('skr03.js')+'\n'+RDJ('core.js')+'\n'+RDJ('fibu.js')+'\n'+RDJ('md.js')+'\n'+RDJ('rapid.js').replace("'use strict';",'').replace("if (typeof module !== 'undefined') module.exports = { };","")+'\n'+RDJ('docs.js').split('\n').filter(l=>l.startsWith('const esc')).join('\n')+'\n'+RDJ('testauto.js');
 const body=`
 loadState({demo:true}); const snap=JSON.stringify(S); const n0=S.audit.length;
 if(process.env.MUTATE){ const _gl=glPost; let on=true; glPost=function(d,t,l,s,c){ return _gl(d,t,on?l.map(x=>x.c&&x.acc==='1200'?{...x,c:x.c+1}:x):l,s,c); }; globalThis.__m=()=>{on=true}; }

@@ -161,6 +161,24 @@ const TA_TESTS = [
     CUR = 'u_lg'; TA_eq(saveBinSeries({ locId: 'loc_hl', prefix: 'T-', from: 1, to: 3, width: 2 }), 3); const bf = S.batches.find(b => b.status === 'Freigegeben' && b.qty > 10), a1 = S.bins.find(x => x.no === 'T-01').id, tot = bf.qty, val = bf.value;
     CUR = 'u_vt'; TA_throws(() => postTransfer({ lines: [{ batchId: bf.id, qty: 1, fromLoc: 'loc_hl', toLoc: 'loc_hl', toBin: a1 }] }), /Keine Berechtigung/); CUR = 'u_lg';
     postTransfer({ reason: 'Test', lines: [{ batchId: bf.id, qty: 5, fromLoc: 'loc_hl', fromBin: '', toLoc: 'loc_hl', toBin: a1 }] }); const b2 = g('batches', bf.id); TA_eq(b2.qty, tot, 'Menge unverändert'); TA_eq(b2.value, val, 'Wert unverändert'); TA_eq(posOf(b2).length, 2); TA_integ(); } },
+  { id: 'M01', grp: 'Stammdatentabellen', name: 'Einheiten-Tabelle: anlegen, UN/ECE-Code, verwendeter Code nicht änderbar/löschbar', req: 'Artikelkarte / Tabellen', run() {
+    CUR = 'u_admin'; const id = saveMD('uoms', { code: 'TFl', name: 'Testflasche', unece: 'XBO', dec: 0 }); TA_eq(uneceOf('tfl'), 'XBO'); TA_throws(() => saveMD('uoms', { code: 'tfl', name: 'doppelt', unece: 'XBO' }), /existiert bereits/);
+    const g_ = mdGet('uoms', 'g'); TA_ok(mdRefs('uoms', 'g') > 0, 'Einheit g wird verwendet'); TA_throws(() => deleteMD('uoms', g_.id), /verwendet/); TA_throws(() => saveMD('uoms', { id: g_.id, code: 'gx', name: g_.name, unece: g_.unece }), /verwendet/);
+    deleteMD('uoms', id); TA_ok(!mdGet('uoms', 'TFl')); TA_ok(verifyAudit().ok); TA_integ(); } },
+  { id: 'M02', grp: 'Stammdatentabellen', name: 'Artikelkarte: Referenzen, GTIN-/PZN-Prüfziffer, alternative Einheiten, Spezifikation', req: 'Artikelkarte', run() {
+    CUR = 'u_ek'; saveMD('itemCats', { code: 'TK', name: 'Testkategorie' }); const b = { type: 'Rohware', name: 'Tabellenartikel', uom: 'g', vat: 19 };
+    TA_throws(() => saveItem(Object.assign({}, b, { cat: 'NIX' })), /existiert nicht/); TA_throws(() => saveItem(Object.assign({}, b, { gtin: '4006381333932' })), /GTIN/); TA_throws(() => saveItem(Object.assign({}, b, { pzn: '02567019' })), /PZN/);
+    TA_throws(() => saveItem(Object.assign({}, b, { units: [{ uom: 'kg', qty: 0 }] })), /größer 0/);
+    const id = saveItem(Object.assign({}, b, { cat: 'tk', gtin: '4006381333931', pzn: '02567018', units: [{ uom: 'kg', qty: 1000 }], thcMin: 18, thcMax: 24 })); const it = g('items', id); TA_eq(it.cat, 'TK'); TA_eq(uomConv(it, 2, 'kg', 'g'), 2000); TA_eq(specCheck(it, 25, 0).length, 1); TA_ok(verifyAudit().ok); TA_integ(); } },
+  { id: 'M03', grp: 'Stammdatentabellen', name: 'QS-Freigabe: Messwert außerhalb der Artikelspezifikation wird abgelehnt', req: 'Chargenfreigabe', run() {
+    const x = taPO(10), gr = taGR(x.po, 10, 'M03-1'); CUR = 'u_ek'; const it = x.it; saveItem(Object.assign({}, it, { id: it.id, thcMin: 18, thcMax: 22, cbdMin: '', cbdMax: '' })); const b = g('batches', g('gr', gr).lines[0].batchId);
+    TA_ok(b, 'Quarantäne-Charge vorhanden'); CUR = 'u_qs'; const base = { decision: 'Freigegeben', coa: 'CoA-T1', comment: 'Test', checks: { c1: 1, c2: 1, c3: 1, c4: 1, c5: 1 }, pw: DEMO_PW };
+    TA_throws(() => qcDecide(b.id, Object.assign({}, base, { thc: 30, cbd: 0.5 })), /Spezifikation/); TA_eq(g('batches', b.id).status, 'Quarantäne'); qcDecide(b.id, Object.assign({}, base, { thc: 20, cbd: 0.5 })); TA_eq(g('batches', b.id).status, 'Freigegeben'); TA_ok(verifyAudit().ok); TA_integ(); } },
+  { id: 'M04', grp: 'Stammdatentabellen', name: 'Partnerkarte: Land/Zahlungsbedingung aus Tabellen, IBAN-Prüfung, Bankverbindungen, E-Rechnungs-Code', req: 'Partnerkarte', run() {
+    CUR = 'u_ek'; const b = { kind: 'D', name: 'Tabellenkunde', country: 'DE' };
+    TA_throws(() => savePartner(Object.assign({}, b, { country: 'XX' })), /existiert nicht/); TA_throws(() => savePartner(Object.assign({}, b, { banks: [{ iban: 'DE00 0000 0000 0000 0000 00' }] })), /IBAN/);
+    CUR = 'u_admin'; saveMD('payTerms', { code: 'T30', name: '30 Tage', days: 30 }); CUR = 'u_ek'; const id = savePartner(Object.assign({}, b, { payTerm: 't30', payMeans: 'LASTSCHRIFT', banks: [{ iban: 'DE89 3704 0044 0532 0130 00', def: true }] })); const p = g('partners', id);
+    TA_eq(p.terms, 30); TA_eq(p.iban, 'DE89370400440532013000'); TA_eq(payMeansOf('LASTSCHRIFT').unece, '59'); TA_ok(isEUCountry('FR') && !isEUCountry('CH')); TA_ok(verifyAudit().ok); TA_integ(); } },
 ];
 const TA_GROUPS = [...new Set(TA_TESTS.map(t => t.grp))];
 

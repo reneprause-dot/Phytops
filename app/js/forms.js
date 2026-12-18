@@ -243,7 +243,7 @@ function drawModal() {
   if (M.t === 'form') { const f = FORMS[M.kind]; title = typeof f.title === 'function' ? f.title() : f.title; body = f.body(); const lab = typeof f.label === 'function' ? f.label() : f.label; foot = (M.locked ? '' : '<button class="btn ghost" onclick="A.close()">Abbrechen</button>') + `<button class="btn" onclick="submitForm()">${lab}</button>`; }
   else if (M.t === 'view') { body = viewHtml(M.kind, M.id); title = DOCS[M.kind] ? '' : ''; foot = '<button class="btn ghost" onclick="A.close()">Schließen</button>'; }
   else if (M.t === 'doc') { title = DOCS[M.kind]; body = docHtml(M.kind, M.id); foot = '<button class="btn ghost" onclick="A.back()">Zurück</button><button class="btn" onclick="A.print()">🖨 Drucken / als PDF speichern</button>'; }
-  m.className = 'ov'; m.innerHTML = `<div class="md ${M.t === 'doc' ? 'wide' : M.t === 'view' ? 'mid' : ''}"><div class="mh"><b>${esc(title)}</b>${M.locked ? '' : '<button class="x" onclick="A.close()">✕</button>'}</div><div class="mb">${UI.err && M.t === 'form' ? `<div class="err">${esc(UI.err)}</div>` : ''}${body}</div><div class="mf">${foot}</div></div>`;
+  m.className = 'ov'; m.innerHTML = `<div class="md ${M.t === 'doc' ? 'wide' : M.t === 'view' || (M.t === 'form' && FORMS[M.kind].wide) ? 'mid' : ''}"><div class="mh"><b>${esc(title)}</b>${M.locked ? '' : '<button class="x" onclick="A.close()">✕</button>'}</div><div class="mb">${UI.err && M.t === 'form' ? `<div class="err">${esc(UI.err)}</div>` : ''}${body}</div><div class="mf">${foot}</div></div>`;
   const nb = m.querySelector('.mb'); if (nb) nb.scrollTop = st; if (M.t === 'form') live();
 }
 function submitForm() {

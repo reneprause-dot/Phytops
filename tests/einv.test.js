@@ -8,6 +8,7 @@ let ok=0,bad=0;const T=(n,f)=>{try{f();ok++;console.log('✔',n)}catch(e){bad++;
 const throws=(f,re)=>{let e;try{f()}catch(x){e=x}assert(e&&re.test(e.message),'erwartet '+re+' war '+(e&&e.message))};
 loadState({demo:true});CUR='u_admin';
 const si=S.si[0];
+CUR='u_ek';saveMD('hsCodes',{code:'12119086',name:'Testposition'});{const it0=S.items.find(i=>i.id===si.lines[0].itemId);saveItem(Object.assign({},it0,{id:it0.id,gtin:'4006381333931',hsCode:'12119086',origin:'PT'}));}CUR='u_admin';
 T('Vor Einrichtung: Erzeugung gesperrt, Fehlertext nennt Einrichtung',()=>{throws(()=>einvFiles(si,'xrechnung-cii','download'),/nicht eingerichtet/)});
 CUR='u_admin';saveEinvCfg({enabled:true,contactName:'Erika Muster',contactPhone:'+49 211 123456',contactEmail:'buchhaltung@phytops.example',endpointScheme:'EM',endpointId:'rechnung@phytops.example',peppolScheme:'9930',peppolId:'DE123456789',regNo:'HRB 12345 Düsseldorf',paymentCode:'58',exemptDE:'Steuerfrei',exemptEU:'Steuerfreie innergemeinschaftliche Lieferung',exportReason:'Steuerfreie Ausfuhr',defaultFormat:'xrechnung-cii',defaultTransport:'mail-xml'});
 saveSettings(Object.assign(JSON.parse(JSON.stringify(S.settings)),{co:Object.assign({},S.settings.co,{iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX',taxNo:'103/5700/0000'})}));
@@ -27,4 +28,4 @@ T('E-Gutschrift (Typ 381) mit Bezug auf Rechnung; Peppol gesperrt',()=>{CUR='u_f
   for(const f of ['xrechnung-cii','xrechnung-ubl','zugferd']){const fl=einvFiles(cn,f,f==='zugferd'?'mail-pdf':'mail-xml');fl.forEach(x=>{if(/\.xml$/.test(x.name))require('fs').writeFileSync(OUT+'/CN_'+x.name,Buffer.from(x.bytes))});const xml=fl.find(x=>/\.xml$/.test(x.name));if(xml){const t=Buffer.from(xml.bytes).toString('utf8');assert(/381/.test(t));assert(t.includes(si.no))}}});
 console.log(ok+' bestanden, '+bad+' fehlgeschlagen');if(bad)process.exitCode=1;
 `;
-new Function('localStorage','sessionStorage','require','OUT','assert','TextEncoder',rd('skr03.js')+'\n'+rd('core.js')+'\n'+rd('fibu.js')+'\n'+rd('einvoice.js')+'\n'+body)(ls,ls,require,out,assert,TextEncoder);
+new Function('localStorage','sessionStorage','require','OUT','assert','TextEncoder',rd('skr03.js')+'\n'+rd('core.js')+'\n'+rd('fibu.js')+'\n'+rd('md.js')+'\n'+rd('einvoice.js')+'\n'+body)(ls,ls,require,out,assert,TextEncoder);

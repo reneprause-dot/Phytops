@@ -5,7 +5,7 @@
    Berechtigungen · Freigaben · Audit Trail (Hash-Kette)
    Eigenständig: eigener Speicherbereich, keine Verbindung zu anderen Apps.
    ========================================================================== */
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const STORE_KEY = 'phytops.standalone.v1';
 const SESS_KEY = 'phytops.standalone.session';
 const AI_KEY = 'phytops.standalone.ai';
@@ -20,7 +20,7 @@ const PERMS = [
   ['view.lager', 'Lager & Chargen ansehen', 'Ansicht'], ['view.fertigung', 'Fertigung ansehen', 'Ansicht'],
   ['view.verkauf', 'Verkauf ansehen', 'Ansicht'], ['view.finanzen', 'Finanzen ansehen', 'Ansicht'],
   ['view.audit', 'Audit Trail ansehen', 'Ansicht'],
-  ['item.edit', 'Artikel anlegen/ändern', 'Stammdaten'], ['loc.edit', 'Lagerorte/Lagerplätze pflegen', 'Stammdaten'], ['partner.edit', 'Lieferanten/Kunden anlegen/ändern', 'Stammdaten'],
+  ['item.edit', 'Artikel anlegen/ändern', 'Stammdaten'], ['loc.edit', 'Lagerorte/Lagerplätze pflegen', 'Stammdaten'], ['md.edit', 'Stammdatentabellen pflegen (Einheiten, Länder, Kategorien, Buchungsgruppen …)', 'Stammdaten'], ['partner.edit', 'Lieferanten/Kunden anlegen/ändern', 'Stammdaten'],
   ['partner.approve', 'Lieferanten/Kunden qualifizieren', 'Stammdaten'],
   ['po.edit', 'Bestellung erfassen', 'Einkauf'], ['po.approve', 'Bestellung freigeben', 'Einkauf'],
   ['gr.post', 'Wareneingang buchen', 'Einkauf'], ['stock.move', 'Umlagerung buchen', 'Lager'], ['pi.post', 'Eingangsrechnung buchen', 'Einkauf'],
@@ -42,8 +42,8 @@ const PERMS = [
 ];
 const ALLV = ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'view.finanzen', 'view.audit'];
 const DEFAULT_ROLES = [
-  { id: 'admin', name: 'Administrator (System)', system: true, perms: [...ALLV, 'admin.users', 'admin.roles', 'admin.settings', 'admin.data', 'loc.edit', 'data.import', 'data.export', 'ai.use', 'acc.edit', 'dms.edit', 'dms.delete'] },
-  { id: 'einkauf', name: 'Einkauf', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'item.edit', 'partner.edit', 'po.edit', 'data.import', 'data.export', 'ai.use'] },
+  { id: 'admin', name: 'Administrator (System)', system: true, perms: [...ALLV, 'admin.users', 'admin.roles', 'admin.settings', 'admin.data', 'loc.edit', 'data.import', 'data.export', 'ai.use', 'acc.edit', 'dms.edit', 'dms.delete', 'md.edit'] },
+  { id: 'einkauf', name: 'Einkauf', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'item.edit', 'md.edit', 'partner.edit', 'po.edit', 'data.import', 'data.export', 'ai.use'] },
   { id: 'lager', name: 'Lager / Logistik / Fertigung', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'gr.post', 'dn.post', 'mo.edit', 'mo.complete', 'stock.move', 'loc.edit', 'ret.post', 'data.import', 'data.export', 'ai.use'] },
   { id: 'qs', name: 'Qualitätssicherung (QS)', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'view.audit', 'item.edit', 'partner.approve', 'batch.qc', 'batch.destroy', 'mo.release', 'stock.move', 'data.export', 'ai.use'] },
   { id: 'vertrieb', name: 'Vertrieb', perms: ['view.stamm', 'view.lager', 'view.verkauf', 'partner.edit', 'so.edit', 'data.export', 'ai.use'] },
@@ -94,9 +94,9 @@ const mx = r => ((S && S.settings && S.settings.matrix) || {})[r] || MX_DEF[r];
 const mxItem = t => Object.assign({}, MX_ITEM_DEF[t] || MX_ITEM_DEF.Handelsware, ((S && S.settings && S.settings.matrixItem) || {})[t] || {});
 const taxCodes = () => (S && S.settings && S.settings.taxCodes && S.settings.taxCodes.length ? S.settings.taxCodes : TAX_DEF);
 const taxCode = rate => { const c = taxCodes().find(x => +x.rate === +rate); if (!c) throw new Error('Steuersatz ' + rate + ' % ist in der Buchungsmatrix (Steuerschlüssel) nicht angelegt.'); return c; };
-const invAcc = it => mxItem(it.type).inv;
-const cogsAcc = it => mxItem(it.type).cogs;
-const invAccs = () => [...new Set(TYPES.map(t => mxItem(t).inv))];
+const invAcc = it => { const pg = it.postGroup && typeof pgOf === 'function' ? pgOf(it.postGroup) : null; return pg ? pg.invAcc : mxItem(it.type).inv; };
+const cogsAcc = it => { const pg = it.postGroup && typeof pgOf === 'function' ? pgOf(it.postGroup) : null; return pg ? pg.cogsAcc : mxItem(it.type).cogs; };
+const invAccs = () => [...new Set([...TYPES.map(t => mxItem(t).inv), ...((S && S.postGroups) || []).map(x => x.invAcc)])];
 const controlAccs = () => [...new Set([mx('ar'), mx('ap'), mx('grir'), ...invAccs()])];
 const accOf = a => ACCOUNTS.find(x => x[0] === a);
 const sumBy = (m, k, v) => { m[k] = r2((m[k] || 0) + v); };
@@ -155,7 +155,8 @@ function sha256(str) {
 }
 
 /* ---------- Zustand, Speicherung, Transaktionen ---------- */
-function blank(demo) {
+function blank(demo) { const keep = S, s = blank0(demo); S = s; try { if (typeof mdSeed === 'function') mdSeed(); } finally { S = keep; } return s; }
+function blank0(demo) {
   const mk = (id, login, name, roleId) => ({ id, login, name, roleId, active: true, pw: mkPw(demo ? DEMO_PW : 'Admin123!'), mustChange: !demo, failed: 0, locked: false });
   const users = demo ? [mk('u_admin', 'admin', 'Alex Admin', 'admin'), mk('u_ek', 'einkauf', 'Erika Einkauf', 'einkauf'), mk('u_lg', 'lager', 'Lars Lager', 'lager'),
     mk('u_qs', 'qs', 'Quirin Qualität', 'qs'), mk('u_vt', 'vertrieb', 'Vera Vertrieb', 'vertrieb'), mk('u_fb', 'fibu', 'Frieda Fibu', 'fibu'), mk('u_gl', 'leitung', 'Gero Leitung', 'leitung')]
@@ -177,6 +178,7 @@ function migrate() {
   const st = S.settings; st.appr = Object.assign({ po: true, pi: true, so: true, mo: true, partner: true }, st.appr || {});
   st.mail = Object.assign(defMail(), st.mail || {}); st.einv = Object.assign(defEinv(), st.einv || {}); if (!S.mails) S.mails = [];
   if (!S.locations) S.locations = []; if (!S.bins) S.bins = []; if (!S.tr) S.tr = []; if (st.autoMove === undefined) st.autoMove = true; st.locMap = Object.assign({ recv: '', release: '', block: '' }, st.locMap || {});
+  if (typeof mdMigrate === 'function') mdMigrate();
   S.batches.forEach(b => { if (!b.pos) b.pos = b.qty > 0 ? [{ loc: '', bin: '', qty: b.qty }] : []; });
   S.ile.forEach(e => { if (e.locId === undefined) { e.locId = ''; e.binId = ''; } });
   if (!S.roles.some(r => r.id === 'migration')) S.roles.push(Object.assign(JSON.parse(JSON.stringify(DEFAULT_ROLES.find(r => r.id === 'migration'))), { v13: true }));
@@ -193,6 +195,7 @@ function migrate() {
   }
   rebuildAcc();
   S.roles.forEach(r => { if (!r.v17) { r.v17 = true; const add = { admin: ['acc.edit', 'dms.edit', 'dms.delete'], einkauf: ['dms.edit'], lager: ['inv.count', 'dms.edit'], qs: ['inv.count', 'inv.post', 'dms.edit', 'dms.delete'], vertrieb: ['dms.edit'], fibu: ['acc.edit', 'bank.post', 'dun.post', 'ust.post', 'asset.edit', 'inv.post', 'dms.edit'], migration: ['acc.edit', 'dms.edit'], leitung: ['inv.post', 'ust.post', 'dms.delete'] }[r.id] || []; add.forEach(k => { if (!r.perms.includes(k)) r.perms.push(k); }); } });
+  S.roles.forEach(r => { if (!r.v19) { r.v19 = true; if (r.id === 'admin' || ['item.edit', 'partner.edit', 'acc.edit', 'loc.edit'].some(k => r.perms.includes(k))) if (!r.perms.includes('md.edit')) r.perms.push('md.edit'); } });
   S.roles.forEach(r => { if (r.perms.includes('si.post') && !r.perms.includes('si.einvoice') && !r.einvMigrated) { r.perms.push('si.einvoice'); } r.einvMigrated = true; });
 }
 let SANDBOX = false; /* Testautomation: Testumgebung, nichts wird gespeichert */
@@ -475,6 +478,7 @@ function saveItem(f) {
     need('item.edit'); if (!f.name || !f.name.trim()) throw new Error('Bezeichnung fehlt.');
     if (!TYPES.includes(f.type)) throw new Error('Artikeltyp ungültig.');
     const o = { name: f.name.trim(), type: f.type, uom: (f.uom || 'g').trim(), sorte: f.sorte || '', thc: +f.thc || 0, cbd: +f.cbd || 0, reg: !!f.reg, vat: +f.vat >= 0 ? +f.vat : 19, stdCost: r4(+f.stdCost || 0), price: r4(+f.price || 0), prodCost: r4(+f.prodCost || 0), blocked: !!f.blocked };
+    { const ex_ = f.id ? g('items', f.id) : null; if (typeof itemExtra === 'function') Object.assign(o, itemExtra(f, ex_)); }
     o.bom = o.type === 'Fertigerzeugnis' ? (f.bom || []).filter(b => b.itemId && +b.qty > 0).map(b => ({ itemId: b.itemId, qty: r3(+b.qty) })) : [];
     if (o.type === 'Fertigerzeugnis') {
       if (!o.bom.length) throw new Error('Ein Fertigerzeugnis benötigt eine Stückliste.');
@@ -483,11 +487,11 @@ function saveItem(f) {
     if (f.id) {
       const it = g('items', f.id);
       if ((it.type !== o.type || it.uom !== o.uom) && (S.batches.length && S.batches.some(b => b.itemId === it.id))) throw new Error('Typ/Einheit können nicht geändert werden, solange Chargen existieren.');
-      const ch = diffObj(it, o); Object.assign(it, o); audit('Artikel geändert', 'Artikel', it.no, it.name, ch); return it.id;
+      const ch = diffObj(it, o); if (ch.length) o.modified = new Date().toISOString(); Object.assign(it, o); audit('Artikel geändert', 'Artikel', it.no, it.name, ch); return it.id;
     }
     let no = f.no && f.no.trim() ? f.no.trim() : ''; if (!no) do { no = nextNo('A-', 'item', 4, 1001); } while (S.items.some(i => i.no === no));
     if (S.items.some(i => i.no === no)) throw new Error('Artikelnummer ' + no + ' existiert bereits.');
-    const it = { id: uid('i'), no, ...o, createdBy: CUR }; S.items.push(it); audit('Artikel angelegt', 'Artikel', it.no, it.name); return it.id;
+    const it = { id: uid('i'), no, ...o, createdBy: CUR, created: new Date().toISOString() }; S.items.push(it); audit('Artikel angelegt', 'Artikel', it.no, it.name); return it.id;
   });
 }
 
@@ -502,8 +506,9 @@ function savePartner(f) {
     const kind = f.kind === 'D' ? 'D' : 'K'; { const br = (f.buyerRef || '').trim(); if (br && /^\d{2,12}(-[A-Za-z0-9]{1,30})?-\d{2}$/.test(br) && !leitwegCheck(br).ok) throw new Error('Leitweg-ID ungültig: ' + leitwegCheck(br).msg); if (f.einvEmail && !emailOK(f.einvEmail)) throw new Error('E-Rechnung-E-Mail ungültig.'); if (f.iban && !ibanOK(String(f.iban))) throw new Error('IBAN ungültig (Prüfsumme).'); }
     const o = { name: f.name.trim(), street: f.street || '', zip: f.zip || '', city: f.city || '', country: (f.country || 'DE').toUpperCase(), contact: f.contact || '', email: f.email || '', vatId: f.vatId || '', erlaubnisArt: f.erlaubnisArt || '', erlaubnis: (f.erlaubnis || '').trim(), erlaubnisBis: f.erlaubnisBis || '', terms: Math.max(0, parseInt(f.terms) || 0), creditLimit: kind === 'D' ? (+f.creditLimit || 0) : 0,
       taxNo: (f.taxNo || '').trim(), regNo: (f.regNo || '').trim(), phone: (f.phone || '').trim(), iban: (f.iban || '').replace(/\s+/g, '').toUpperCase(), bic: (f.bic || '').replace(/\s+/g, '').toUpperCase(), buyerRef: (f.buyerRef || '').trim(), einvFormat: f.einvFormat || '', einvTransport: f.einvTransport || '', einvEmail: (f.einvEmail || '').trim(), endpointScheme: (f.endpointScheme || '').trim(), endpointId: (f.endpointId || '').trim(), orderRefRequired: !!f.orderRefRequired };
+    if (typeof partnerExtra === 'function') Object.assign(o, partnerExtra(f, f.id ? g('partners', f.id) : null, kind));
     if (f.id) {
-      const p = g('partners', f.id); const ch = diffObj(p, o);
+      const p = g('partners', f.id); const ch = diffObj(p, o); if (ch.length) o.modified = new Date().toISOString();
       const reset = p.status === 'Freigegeben' && ['name', 'erlaubnisArt', 'erlaubnis', 'erlaubnisBis', 'country'].some(k => p[k] !== o[k]);
       Object.assign(p, o); p.editedBy = CUR;
       if (reset) { p.status = 'Entwurf'; ch.push({ f: 'status', old: 'Freigegeben', new: 'Entwurf (Neuqualifizierung erforderlich)' }); }
@@ -817,6 +822,7 @@ function qcDecide(batchId, f) {
       if (!f.coa || !f.coa.trim()) throw new Error('Analysenzertifikat (CoA)-Nr. fehlt.'); const ck = f.checks || {}; const need_ = it.type === 'Verpackung' ? ['c1'] : ['c1', 'c2', 'c3', 'c4'];
       if (!need_.every(k => ck[k])) throw new Error('Freigabe nur bei vollständig bestandener Prüfung (alle Prüfpunkte bestätigen).');
       if (it.type !== 'Verpackung' && (f.thc === '' || f.thc == null || f.cbd === '' || f.cbd == null || isNaN(+f.thc) || isNaN(+f.cbd))) throw new Error('THC- und CBD-Gehalt (Prüfergebnis) erforderlich.');
+      if (it.type !== 'Verpackung' && typeof specCheck === 'function') { const oos = specCheck(it, +f.thc, +f.cbd); if (oos.length) throw new Error('Freigabe nicht möglich (außerhalb der Spezifikation): ' + oos.join('; ') + '. Bitte Charge sperren oder Abweichung klären.'); }
       b.thc = it.type === 'Verpackung' ? null : +f.thc; b.cbd = it.type === 'Verpackung' ? null : +f.cbd;
     } else if (f.decision !== 'Gesperrt') throw new Error('Unbekannte Entscheidung.');
     b.status = f.decision; b.qc = { by: CUR, name: me().name, at: new Date().toISOString(), decision: f.decision, coa: f.coa || '', thc: b.thc, cbd: b.cbd, checks: f.checks || {}, comment: f.comment };
@@ -1169,6 +1175,11 @@ function loadState(opts) {
   let first = false;
   try { const t = NS().getItem(STORE_KEY); if (t) S = JSON.parse(t); } catch (e) { S = null; }
   if (!S || !S.v) { const demo = !!(opts && opts.demo); S = blank(demo); first = true; audit('System initialisiert', 'System', 'Init', demo ? 'Testdaten' : 'leer (keine Beispieldaten)', null, { id: 'u_admin', login: 'admin', name: 'System', roleId: 'admin' }); save(); if (demo) seedDemo(); CUR = null; sess.set(null); save(); }
-  migrate(); return first;
+  if (!first && S && S.meta && S.meta.appVer !== APP_VERSION) { /* Programm wurde aktualisiert: Sicherung des Vorgängerstands, danach Migration */
+    const prev = S.meta.appVer || 'älter als 1.8.0';
+    try { const raw = NS().getItem(STORE_KEY); if (raw) NS().setItem(STORE_KEY + '.vor-update', raw); S.meta.preUpdate = { from: prev, at: new Date().toISOString() }; } catch (e) { S.meta.preUpdate = { from: prev, at: new Date().toISOString(), failed: true }; }
+    migrate(); S.meta.appVer = APP_VERSION; audit('Programmversion aktualisiert', 'System', APP_VERSION, 'von ' + prev + ' auf ' + APP_VERSION + (S.meta.preUpdate.failed ? ' (Sicherung des Vorgängerstands nicht möglich)' : ' (Sicherung des Vorgängerstands angelegt)'), null, { id: 'u_admin', login: 'system', name: 'System', roleId: 'admin' }); save(); return first;
+  }
+  migrate(); if (S.meta && !S.meta.appVer) S.meta.appVer = APP_VERSION; return first;
 }
 if (typeof module !== 'undefined') module.exports = { };

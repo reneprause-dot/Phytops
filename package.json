@@ -1,6 +1,6 @@
 {
   "name": "phytops",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "Phytops ERP – B2B-ERP für Import und Vertrieb von Medizinalcannabis",
   "main": "electron/main.js",
   "author": "Phytops",
@@ -8,7 +8,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node tests/run-core.js && node tests/run-fibu.js && node tests/migration.test.js && node tests/hook.test.js && node tests/testauto.test.js && node tests/rapid.test.js && node tests/smtp.test.js && node tests/einv.test.js /tmp/einv && node tests/kosit.test.js",
+    "test": "node tests/run-core.js && node tests/run-fibu.js && node tests/migration.test.js && node tests/md.test.js && node tests/hook.test.js && node tests/testauto.test.js && node tests/rapid.test.js && node tests/smtp.test.js && node tests/einv.test.js /tmp/einv && node tests/kosit.test.js",
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },

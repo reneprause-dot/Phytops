@@ -113,3 +113,6 @@ img.th:not([src]){visibility:hidden}
 .warnbox{border-color:#d9a441;background:rgba(217,164,65,.14)}.card.ok{border-color:var(--acc)}
 b.neg,.neg{color:#ff8a80}.kvs code{background:rgba(255,255,255,.07);padding:1px 4px;border-radius:4px}
 .nw{white-space:nowrap}
+/* FastTabs (Artikel-/Partnerkarte im Stil von Business Central) */
+.ftab{border:1px solid var(--ln);border-radius:10px;margin:0 0 10px;background:rgba(255,255,255,.03)}.ftab .fth{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.06);border:0;border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--tx)}.ftab.open .fth{border-bottom:1px solid var(--ln);border-radius:10px 10px 0 0}.ftab .car{width:12px;color:var(--mint)}.ftab .fts{margin-left:auto;font-size:.82em;color:var(--mu);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftab .ftb{padding:10px 12px}
+.tabs.wrap{flex-wrap:wrap}.kv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.ftab input[disabled]{opacity:.7}

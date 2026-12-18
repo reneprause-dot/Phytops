@@ -8,10 +8,13 @@ const RS_STATUS = ['Quarantäne', 'Freigegeben', 'Gesperrt'];
 const RC = (k, h, o) => Object.assign({ k, h, t: 'str', req: false, d: '' }, o || {});
 const PARTNER_COLS = [RC('no', 'Nummer', { d: 'leer = neu mit automatischer Nummer; vorhandene Nummer = ändern' }), RC('name', 'Name', { req: true }), RC('street', 'Straße'), RC('zip', 'PLZ'), RC('city', 'Ort'), RC('country', 'Land', { d: 'ISO-Code, z. B. DE' }), RC('contact', 'Ansprechpartner'), RC('email', 'E-Mail'), RC('phone', 'Telefon'), RC('vatId', 'USt-IdNr.'), RC('taxNo', 'Steuernummer'), RC('regNo', 'Handelsregister'),
   RC('erlaubnisArt', 'Erlaubnisart', { d: 'z. B. BtM-Erlaubnis (optional)' }), RC('erlaubnis', 'Erlaubnisnummer', { d: 'optional' }), RC('erlaubnisBis', 'Erlaubnis gültig bis', { t: 'date' }), RC('terms', 'Zahlungsziel (Tage)', { t: 'num' }),
-  RC('iban', 'IBAN'), RC('bic', 'BIC'), RC('buyerRef', 'Leitweg-ID / Käuferreferenz'), RC('einvFormat', 'E-Rechnung Format'), RC('einvTransport', 'E-Rechnung Übertragung'), RC('einvEmail', 'E-Rechnung E-Mail'), RC('endpointScheme', 'Endpunkt-Schema'), RC('endpointId', 'Endpunkt-ID')];
+  RC('iban', 'IBAN'), RC('bic', 'BIC'), RC('buyerRef', 'Leitweg-ID / Käuferreferenz'), RC('einvFormat', 'E-Rechnung Format'), RC('einvTransport', 'E-Rechnung Übertragung'), RC('einvEmail', 'E-Rechnung E-Mail'), RC('endpointScheme', 'Endpunkt-Schema', { d: 'Code aus Tabelle Adress-Schemata, z. B. EM, 0204' }), RC('endpointId', 'Endpunkt-ID'),
+  RC('name2', 'Name 2'), RC('street2', 'Adresszusatz'), RC('region', 'Region'), RC('mobile', 'Mobil'), RC('web', 'Webseite'), RC('payTerm', 'Zahlungsbedingung', { d: 'Code aus Tabelle Zahlungsbedingungen' }), RC('payMeans', 'Zahlungsform', { d: 'Code aus Tabelle Zahlungsformen' }), RC('shipTerms', 'Lieferbedingung', { d: 'Incoterm-Code' }), RC('shipMethod', 'Versandart')];
 const RS = {
   items: { label: 'Artikel', perm: 'item.edit', key: 'no', cols: [RC('no', 'Artikel-Nr.', { d: 'leer = neu mit automatischer Nummer; vorhandene Nummer = ändern' }), RC('name', 'Bezeichnung', { req: true }), RC('type', 'Typ', { t: 'enum', en: TYPES, req: true }), RC('uom', 'ME', { d: 'Mengeneinheit, z. B. g, Stk' }), RC('sorte', 'Sorte'), RC('thc', 'THC %', { t: 'num' }), RC('cbd', 'CBD %', { t: 'num' }),
-    RC('reg', 'Betäubungsmittel/erlaubnispflichtig', { t: 'bool', d: 'Ja/Nein' }), RC('vat', 'USt %', { t: 'num' }), RC('stdCost', 'Standardkosten', { t: 'num' }), RC('price', 'Verkaufspreis', { t: 'num' }), RC('prodCost', 'Fertigungskosten', { t: 'num' }), RC('blocked', 'Gesperrt', { t: 'bool' }), RC('bom', 'Stückliste', { d: 'nur Fertigerzeugnis: Artikel-Nr.:Menge;Artikel-Nr.:Menge' })] },
+    RC('reg', 'Betäubungsmittel/erlaubnispflichtig', { t: 'bool', d: 'Ja/Nein' }), RC('vat', 'USt %', { t: 'num' }), RC('stdCost', 'Standardkosten', { t: 'num' }), RC('price', 'Verkaufspreis', { t: 'num' }), RC('prodCost', 'Fertigungskosten', { t: 'num' }), RC('blocked', 'Gesperrt', { t: 'bool' }), RC('bom', 'Stückliste', { d: 'nur Fertigerzeugnis: Artikel-Nr.:Menge;Artikel-Nr.:Menge' }),
+    RC('name2', 'Bezeichnung 2'), RC('cat', 'Artikelkategorie', { d: 'Code aus Tabelle Artikelkategorien' }), RC('gtin', 'GTIN/EAN'), RC('vatGroup', 'MwSt.-Produktbuchungsgruppe', { d: 'Code aus Tabelle; bestimmt den Steuersatz' }), RC('postGroup', 'Lagerbuchungsgruppe'), RC('hsCode', 'Zolltarifnummer'), RC('origin', 'Ursprungsland', { d: 'ISO-Code' }), RC('strain', 'Sorte (Code)', { d: 'Code aus Tabelle Sorten' }), RC('form', 'Darreichungsform (Code)'), RC('pzn', 'PZN'),
+    RC('thcMin', 'Spez. THC % von', { t: 'num' }), RC('thcMax', 'Spez. THC % bis', { t: 'num' }), RC('cbdMin', 'Spez. CBD % von', { t: 'num' }), RC('cbdMax', 'Spez. CBD % bis', { t: 'num' }), RC('reorder', 'Meldebestand', { t: 'num' }), RC('safety', 'Sicherheitsbestand', { t: 'num' }), RC('maxStock', 'Maximalbestand', { t: 'num' }), RC('leadDays', 'Wiederbeschaffung (Tage)', { t: 'num' }), RC('btmStatus', 'BtM-/Rechtsstatus')] },
   vendors: { label: 'Lieferanten (Kreditoren)', perm: 'partner.edit', key: 'no', kind: 'K', cols: PARTNER_COLS },
   customers: { label: 'Kunden (Debitoren)', perm: 'partner.edit', key: 'no', kind: 'D', cols: PARTNER_COLS.concat([RC('creditLimit', 'Kreditlimit', { t: 'num' })]) },
   locations: { label: 'Lagerorte', perm: 'loc.edit', key: 'no', keyReq: ['no'], cols: [RC('no', 'Lagerort', { req: true, d: 'Kürzel, z. B. HL, KL1' }), RC('name', 'Bezeichnung', { req: true }), RC('type', 'Typ', { t: 'enum', en: LOC_TYPES, req: true }), RC('avail', 'Lieferfähig', { t: 'bool', d: 'nur Typ Lager/Versand' }), RC('useBins', 'Mit Lagerplätzen', { t: 'bool' }), RC('active', 'Aktiv', { t: 'bool' })] },
@@ -22,6 +25,7 @@ const RS = {
 };
 const RS_ORDER = ['items', 'vendors', 'customers', 'locations', 'bins', 'opening'];
 const RS_VIEW = { items: 'view.stamm', vendors: 'view.stamm', customers: 'view.stamm', locations: 'view.lager', bins: 'view.lager', opening: 'view.lager' };
+if (typeof MD !== 'undefined') MD_ORDER.forEach(c => { const T = MD[c]; RS['md_' + c] = { label: 'Tabelle: ' + T.label, perm: 'md.edit', key: 'code', keyReq: ['code'], md: c, cols: T.cols.map(col => RC(col.k, col.h, { t: col.t === 'enum' ? 'enum' : col.t, en: col.en, req: !!col.req, d: col.d || '' })) }; RS_ORDER.push('md_' + c); RS_VIEW['md_' + c] = 'view.stamm'; });
 /* Nur-Lese-Exporte (kein Import) */
 const RSX = {
   stock: { label: 'Bestandsliste (je Charge und Lagerplatz)', perm: 'view.lager' }, batches: { label: 'Chargenstamm', perm: 'view.lager' }, ile: { label: 'Artikelposten', perm: 'view.lager' },
@@ -56,6 +60,7 @@ function rsNorm(T, raw) {
 }
 /* Existiert das Objekt der Zeile bereits (→ Änderung, Pflichtfelder nur bei Neuanlage)? */
 function rsExists(key, v) {
+  if (RS[key].md) return !!(v.code && mdGet(RS[key].md, v.code));
   if (key === 'items') return !!(v.no && S.items.some(i => i.no === v.no)); if (RS[key].kind) return !!(v.no && S.partners.some(p => p.no === v.no));
   if (key === 'locations') return !!(v.no && S.locations.some(l => l.no === v.no.toUpperCase())); if (key === 'bins') return !!(v.locNo && v.no && S.locations.some(l => l.no === v.locNo.toUpperCase() && S.bins.some(x => x.locId === l.id && x.no === v.no.toUpperCase().replace(/\s+/g, '-'))));
   return false;
@@ -158,14 +163,19 @@ function rsBom(str, own) {
 const RSAPPLY = {
   items(v) {
     const ex = v.no ? S.items.find(i => i.no === v.no) : null; const f = ex ? Object.assign({}, ex, v, { id: ex.id, no: ex.no }) : Object.assign({ uom: 'g' }, v);
+    if (v.vat !== undefined && v.vatGroup === undefined) f.vatGroup = ''; if (!f.units) f.units = [];
     if (v.bom !== undefined) f.bom = rsBom(v.bom); else if (ex) f.bom = ex.bom; if (!ex && !v.type) throw new Error('Typ fehlt'); const id = saveItem(f); return { id, mode: ex ? 'aktualisiert' : 'neu', ref: g('items', id).no };
   },
   partner(v, T) {
     const ex = v.no ? S.partners.find(p => p.no === v.no) : null; if (ex && ex.kind !== T.kind) throw new Error('Nummer ' + v.no + ' gehört zu ' + (ex.kind === 'K' ? 'einem Lieferanten' : 'einem Kunden'));
     if (!ex && v.no && S.partners.some(p => p.no === v.no)) throw new Error('Nummer ' + v.no + ' ist bereits vergeben');
-    const f = ex ? Object.assign({}, ex, v, { id: ex.id, kind: T.kind }) : Object.assign({}, v, { kind: T.kind }); const id = savePartner(f); const p = g('partners', id);
+    const f = ex ? Object.assign({}, ex, v, { id: ex.id, kind: T.kind }) : Object.assign({}, v, { kind: T.kind });
+    if (v.terms !== undefined && v.payTerm === undefined) { const pt = (S.payTerms || []).find(t => t.days === +v.terms && !t.skPct && t.active !== false); f.payTerm = pt ? pt.code : ''; }
+    if (v.iban !== undefined) { f.banks = v.iban ? [{ name: '', iban: v.iban, bic: v.bic || '', def: true }] : []; }
+    const id = savePartner(f); const p = g('partners', id);
     if (!ex && v.no) p.no = v.no; return { id, mode: ex ? 'aktualisiert' : 'neu', ref: p.no };
   },
+  md(v, T) { const ex = mdGet(T.md, v.code); const f = ex ? Object.assign({}, ex, v, { id: ex.id }) : Object.assign({ active: true }, v); const id = saveMD(T.md, f); return { id, mode: ex ? 'aktualisiert' : 'neu', ref: (S[T.md].find(x => x.id === id) || {}).code }; },
   locations(v) { const ex = S.locations.find(l => l.no === v.no.toUpperCase()); const f = ex ? Object.assign({}, ex, v, { id: ex.id }) : Object.assign({ avail: false, useBins: false, active: true }, v); const id = saveLoc(f); return { id, mode: ex ? 'aktualisiert' : 'neu', ref: locOf(id).no }; },
   bins(v) {
     const l = S.locations.find(x => x.no === v.locNo.toUpperCase()); if (!l) throw new Error('Lagerort ' + v.locNo + ' nicht gefunden'); const no = v.no.toUpperCase().replace(/\s+/g, '-'), ex = S.bins.find(x => x.locId === l.id && x.no === no);
@@ -199,7 +209,7 @@ function rsRun(key, rows, o) {
     const res = []; rows.forEach((raw, i) => {
       const n = i + 2; if (skip && skip.has(i)) { res.push({ n, status: 'Fehler', msg: skip.get(i) }); return; }
       const nm = rsNorm(T, raw); if (nm.miss.length && !(rsExists(key, nm.vals) && !(T.keyReq || []).some(k => !nm.vals[k]))) nm.errs.unshift(...nm.miss); if (nm.errs.length) { res.push({ n, status: 'Fehler', msg: nm.errs.join('; ') }); return; }
-      try { const f = T.opening ? RSAPPLY.opening : T.kind ? (v, T2) => RSAPPLY.partner(v, T2) : RSAPPLY[key]; const r = f(nm.vals, T, ctx); res.push({ n, status: r.mode, ref: r.ref }); } catch (e) { res.push({ n, status: 'Fehler', msg: e.message }); }
+      try { const f = T.opening ? RSAPPLY.opening : T.kind ? (v, T2) => RSAPPLY.partner(v, T2) : T.md ? RSAPPLY.md : RSAPPLY[key]; const r = f(nm.vals, T, ctx); res.push({ n, status: r.mode, ref: r.ref }); } catch (e) { res.push({ n, status: 'Fehler', msg: e.message }); }
     }); return res;
   };
   const snap = JSON.stringify(S); let res, committed = false;
@@ -231,6 +241,7 @@ function rsExport(key) {
     const val = (c, o) => { const v = o[c.k]; if (v === undefined || v === null) return ''; if (c.t === 'bool') return v ? 'Ja' : 'Nein'; return v; };
     if (key === 'items') rows = S.items.map(i => T.cols.map(c => c.k === 'bom' ? (i.bom || []).map(b => (S.items.find(x => x.id === b.itemId) || {}).no + ':' + b.qty).join(';') : val(c, i)));
     else if (T.kind) rows = S.partners.filter(p => p.kind === T.kind).map(p => T.cols.map(c => val(c, p)));
+    else if (T.md) rows = (S[T.md] || []).map(r => T.cols.map(c => val(c, r)));
     else if (key === 'locations') rows = S.locations.map(l => T.cols.map(c => val(c, l)));
     else if (key === 'bins') rows = S.bins.map(x => T.cols.map(c => c.k === 'locNo' ? (locOf(x.locId) || {}).no : val(c, x)));
     else { /* Anfangsbestand: aktueller Bestand im Importformat */

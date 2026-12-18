@@ -11,11 +11,11 @@ B2B-ERP für Import und Vertrieb von Medizinalcannabis. Eigenständig, ohne Verb
 
 Ergebnis:
 - **Web-App:** `https://<benutzer>.github.io/<repo>/` (installierbar als PWA, Service Worker aktiv).
-- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.8.0.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
+- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.0.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
 
 ## 2. Installation unter Windows (nur durch Administrator)
 - Der Installer verlangt Administratorrechte (UAC) und installiert **für alle Benutzer** (`C:\Program Files\Phytops ERP`, Verknüpfungen auf allen Desktops/Startmenüs). So kann der Admin den Client für Anwender bereitstellen.
-- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.8.0.exe /S` (optional `/D=C:\Pfad`).
+- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.0.exe /S` (optional `/D=C:\Pfad`).
 - **Verschlüsselung:** Die Daten jedes Windows-Benutzers liegen in `%APPDATA%\Phytops ERP\data` und werden mit Windows DPAPI verschlüsselt. Sie sind nur unter dem jeweiligen Windows-Konto lesbar. Zusätzlich sind Passwörter gesalzen gehasht und das Audit-Protokoll per Hashkette gesichert.
 - Der Installer ist **nicht signiert**. SmartScreen meldet „Unbekannter Herausgeber“ → „Weitere Informationen → Trotzdem ausführen“. Für den Produktivbetrieb empfiehlt sich ein Code-Signing-Zertifikat.
 - Deinstallation entfernt die Daten nicht (bewusst).
@@ -187,8 +187,18 @@ Kontrolle → Schnittstellen.
 Stammdaten → Dokumente. Ablage beliebiger Dokumente (PDF, Bilder, Office, XML u. a., bis 15 MB) mit Art (CoA, Erlaubnis, GMP-/GDP-Zertifikat, Vertrag …), Zuordnung zu Artikel, Lieferant/Kunde oder Charge, Gültig-bis-Datum (Warnung 60 Tage vorher, Aufgabe 30 Tage vorher), Versionen, Löschen mit Grund (Eintrag bleibt im Audit Trail) und ZIP-Export mit Index. Beim Öffnen wird die SHA-256-Prüfsumme kontrolliert. Die Dateien liegen **lokal auf dem Gerät** (Browser: IndexedDB; Windows-App: im Programmprofil des Benutzers, nicht verschlüsselt) und sind nicht Teil der Datensicherung des Datenbestands – bitte den ZIP-Export zur Archivierung nutzen.
 **Artikelbilder:** am Artikel hochladen (Miniatur in der Artikelliste) oder per **Stapelimport** (mehrere Dateien, Dateiname = Artikelnummer, z. B. `A-1001.jpg` oder `A-1001_2.png`; Vorschau der Zuordnung vor dem Import).
 
+## Stammdatentabellen, Artikelkarte und Partnerkarten (ab Version 1.9.0)
+**Tabellen** (Stammdaten → Tabellen): Einheiten (mit UN/ECE-Code), Länder (ISO, EU-Kennzeichen), Artikelkategorien, MwSt.-Produktbuchungsgruppen, Lagerbuchungsgruppen, Zahlungsbedingungen, Zahlungsformen (UNTDID 4461), Lieferbedingungen (Incoterms), Versandarten, Zolltarifnummern, Sorten, Darreichungsformen und Adress-Schemata der E-Rechnung. Neue Datensätze legt man mit „+“ an; die Standard-Codelisten (Einheiten, EU-Länder, Incoterms, Zahlungsformen, Adress-Schemata) sind vorbelegt und ergänzbar. Alle Karten greifen per Auswahlfeld auf diese Tabellen zu und prüfen, dass der Eintrag existiert und aktiv ist.
+- Ein Code, der verwendet wird, lässt sich weder ändern noch löschen, nur deaktivieren (Spalte „Verwendet“). Jede Änderung steht im Audit Trail. Recht: **Stammdatentabellen pflegen** (Administrator, Einkauf).
+- **Artikelkarte** im Aufbau von Dynamics 365 Business Central mit Registern (FastTabs): Allgemein, Lager, Kosten & Buchung, Preise, Einheiten, Außenhandel & E-Beleg, Fertigung, Cannabis/Arzneimittel (BtM-Status, Sorte, Darreichungsform, THC/CBD-Deklaration und -Spezifikation, Anbauart, Qualität, PZN, Genehmigung). GTIN und PZN werden auf die Prüfziffer kontrolliert. Ist eine THC-/CBD-Spezifikation hinterlegt, kann die QS eine Charge mit Messwerten außerhalb nicht freigeben. Alternative Einheiten dienen der Umrechnung; gebucht wird in der Basiseinheit.
+- **Lagerbuchungsgruppe**: optionale Abweichung von der Buchungsmatrix (eigene Bestands-/Wareneinsatzkonten); gesperrt, sobald Chargen existieren.
+- **Partnerkarte** (Kunde/Lieferant): Allgemein, Steuern, Zahlung & Lieferung, Bankverbindungen (mehrere, eine Standard), Ansprechpartner, Erlaubnisse & Qualität (inkl. Audit-Intervall), E-Rechnung.
+- **E-Rechnung**: Der UN/ECE-Mengencode kommt aus der Einheitentabelle, die EU-Zugehörigkeit aus der Ländertabelle, der Zahlungsart-Code aus der Zahlungsform des Kunden, der Zahlungstext aus der Zahlungsbedingung, die Steuerkategorie bei 0 % aus der MwSt.-Gruppe. GTIN, Zolltarifnummer und Ursprungsland des Artikels werden mit ausgegeben. Der KoSIT-Validator akzeptiert die erzeugten Dateien.
+- **Rapid Start** kennt jede Tabelle (Import und Export) sowie die neuen Artikel- und Partnerspalten (Referenzen immer über den Code).
+- Bestehende Daten werden beim Update automatisch auf die Tabellen abgebildet (fehlende Codes werden angelegt).
+
 ## Testautomation (ab Version 1.8.0)
-Kontrolle → **Testautomation** (Recht „Systemeinstellungen“, also Administrator). Die Seite führt 41 automatische Prüfszenarien per Klick aus: Anmeldung/Sperre, Rechte und Vier-Augen-Prinzip, E-Signatur, Einkauf → Wareneingang → Rechnung, QS-Freigabe und Vernichtung, Order-to-Cash, Gutschrift/Retoure/Storno, Buchungslogik und Bilanz, SKR03/Buchungsmatrix, Umsatzsteuer-Voranmeldung, Bankabgleich, Inventur, Anlagen, Mahnwesen, DATEV, Webhooks, Rapid-Start-Import, Umlagerung.
+Kontrolle → **Testautomation** (Recht „Systemeinstellungen“, also Administrator). Die Seite führt 45 automatische Prüfszenarien per Klick aus: Anmeldung/Sperre, Rechte und Vier-Augen-Prinzip, E-Signatur, Einkauf → Wareneingang → Rechnung, QS-Freigabe und Vernichtung, Order-to-Cash, Gutschrift/Retoure/Storno, Buchungslogik und Bilanz, SKR03/Buchungsmatrix, Umsatzsteuer-Voranmeldung, Bankabgleich, Inventur, Anlagen, Mahnwesen, DATEV, Webhooks, Rapid-Start-Import, Umlagerung.
 - **Sicher für Ihre Daten:** Jeder Test erzeugt eigene Testdaten in einer abgetrennten Testumgebung. Der echte Datenbestand wird nicht gelesen, verändert oder gespeichert. Nach dem Lauf gibt es nur einen Audit-Eintrag „Testlauf“ und einen Protokollsatz (Zeitpunkt, Version, Benutzer, Ergebnis, Prüfsumme).
 - **Bedienung:** Prüfumfang per Häkchen oder Bereichsknopf wählen → „Ausgewählte Tests ausführen“ (ca. 10 Sekunden für alle). Fehler stehen mit Meldung in der Tabelle.
 - **Nachweis:** „Prüfbericht (Druck/PDF)“ mit Programmversion, Ergebnis, Prüfsumme und Unterschriftenfeld; „Ergebnis (CSV)“.
