@@ -20,6 +20,7 @@ jobs:
       - run: node tests/run-fibu.js
       - run: node tests/migration.test.js
       - run: node tests/hook.test.js
+      - run: node tests/md.test.js
       - run: node tests/testauto.test.js
       - run: node tests/rapid.test.js
       - run: node tests/smtp.test.js
