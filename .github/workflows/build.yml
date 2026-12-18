@@ -1,0 +1,78 @@
+name: Build & Deploy
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+  release: { types: [published] }
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: build, cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/run-core.js
+      - run: node tests/run-fibu.js
+      - run: node tests/migration.test.js
+      - run: node tests/hook.test.js
+      - run: node tests/testauto.test.js
+      - run: node tests/rapid.test.js
+      - run: node tests/smtp.test.js
+      - run: node tests/einv.test.js /tmp/einv
+      - name: Echter KoSIT-Validator gegen erzeugte Rechnungen
+        run: node tests/kosit.test.js kosit /tmp/einv
+
+  pages:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.dep.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app }
+      - id: dep
+        uses: actions/deploy-pages@v4
+
+  installer:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: KoSIT-Validator + XRechnung-Konfiguration + schlanke Java-Laufzeit bereitstellen
+        continue-on-error: true
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # validator.jar und config/ liegen im Repo; nur wenn sie fehlen, werden sie von GitHub (itplr-kosit) geladen
+          if (-not (Test-Path kosit/validator.jar)) {
+            gh release download --repo itplr-kosit/validator --pattern '*-standalone.jar' --dir kosit --clobber
+            $jar = Get-ChildItem kosit -Filter '*-standalone.jar' | Select-Object -First 1
+            Move-Item $jar.FullName kosit/validator.jar -Force
+          }
+          if (-not (Test-Path kosit/config)) {
+            gh release download --repo itplr-kosit/validator-configuration-xrechnung --pattern '*.zip' --dir kosit/dl --clobber
+            Get-ChildItem kosit/dl -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName -DestinationPath kosit/config -Force }
+            Remove-Item kosit/dl -Recurse -Force
+          }
+          jlink --add-modules java.base,java.logging,java.xml,java.naming,java.sql,java.desktop,java.management,java.xml.crypto,java.net.http,java.prefs,jdk.unsupported,jdk.xml.dom,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output kosit/jre
+          Write-Host "KoSIT bereitgestellt"; Get-ChildItem kosit
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: Phytops-Setup, path: dist/*.exe, if-no-files-found: error }
+      - name: An Release anhängen
+        if: github.event_name == 'release'
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/*.exe --clobber
