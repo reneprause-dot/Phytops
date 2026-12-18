@@ -8,7 +8,7 @@ const BASE='http://localhost:8765/index.html'; const PW='Start123!';
  const login=async u=>{await page.evaluate(()=>{if(typeof CUR!=='undefined'&&CUR)A.logout()});await page.fill('#lg',u);await page.fill('#lp',PW);await page.click('.lbox .btn.big');await page.waitForSelector('.top');};
  const field=l=>page.locator(`.md label.f:has(> span:has-text("${l}"))`).locator('input,select,textarea').first();
  await page.goto(BASE); await page.waitForSelector('.login'); await login('admin');
- await T('Version 1.9.0 in der App sichtbar',async()=>{if(!(await page.textContent('.brand')).includes('1.9.0'))throw new Error(await page.textContent('.brand'))});
+ await T('Version 1.9.1 in der App sichtbar',async()=>{if(!(await page.textContent('.brand')).includes('1.9.1'))throw new Error(await page.textContent('.brand'))});
  // ---- Freigaben optional
  await T('Freigabe-Workflow Bestellung abschaltbar → automatische Freigabe über Limit',async()=>{
   const r=await page.evaluate(()=>{ as('u_admin',()=>{const s=JSON.parse(JSON.stringify(S.settings));s.appr.po=false;saveSettings(s)});

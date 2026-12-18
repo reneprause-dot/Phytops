@@ -11,11 +11,11 @@ B2B-ERP für Import und Vertrieb von Medizinalcannabis. Eigenständig, ohne Verb
 
 Ergebnis:
 - **Web-App:** `https://<benutzer>.github.io/<repo>/` (installierbar als PWA, Service Worker aktiv).
-- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.0.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
+- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.1.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
 
 ## 2. Installation unter Windows (nur durch Administrator)
 - Der Installer verlangt Administratorrechte (UAC) und installiert **für alle Benutzer** (`C:\Program Files\Phytops ERP`, Verknüpfungen auf allen Desktops/Startmenüs). So kann der Admin den Client für Anwender bereitstellen.
-- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.0.exe /S` (optional `/D=C:\Pfad`).
+- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.1.exe /S` (optional `/D=C:\Pfad`).
 - **Verschlüsselung:** Die Daten jedes Windows-Benutzers liegen in `%APPDATA%\Phytops ERP\data` und werden mit Windows DPAPI verschlüsselt. Sie sind nur unter dem jeweiligen Windows-Konto lesbar. Zusätzlich sind Passwörter gesalzen gehasht und das Audit-Protokoll per Hashkette gesichert.
 - Der Installer ist **nicht signiert**. SmartScreen meldet „Unbekannter Herausgeber“ → „Weitere Informationen → Trotzdem ausführen“. Für den Produktivbetrieb empfiehlt sich ein Code-Signing-Zertifikat.
 - Deinstallation entfernt die Daten nicht (bewusst).
@@ -188,6 +188,7 @@ Stammdaten → Dokumente. Ablage beliebiger Dokumente (PDF, Bilder, Office, XML 
 **Artikelbilder:** am Artikel hochladen (Miniatur in der Artikelliste) oder per **Stapelimport** (mehrere Dateien, Dateiname = Artikelnummer, z. B. `A-1001.jpg` oder `A-1001_2.png`; Vorschau der Zuordnung vor dem Import).
 
 ## Stammdatentabellen, Artikelkarte und Partnerkarten (ab Version 1.9.0)
+*Ab 1.9.1:* Auch die Optionsfelder sind pflegbare Tabellen: BtM-/Rechtsstatus, Anbauarten, Qualitätsstufen und Erlaubnisarten (bei Kunden/Lieferanten). Zusätzlich sind Artikelkategorien, Darreichungsformen, Sorten, Zolltarifnummern, Versandarten und Zahlungsbedingungen mit gängigen Einträgen vorbelegt. Die Vorbelegung ist ein Vorschlag zum Anpassen: Sortentypen (Sativa/Indica/Hybrid) sind übliche Marktbezeichnungen ohne Wirkstoffspanne, Zolltarifnummern (u. a. 12119086, 130219, 293295, 29329500) bitte vor Verwendung mit Zoll bzw. Steuerberater abstimmen. Der Artikeltyp (Rohware, Verpackung, Handelsware, Fertigerzeugnis) bleibt bewusst fest, weil Stückliste, Fertigung und Buchungsmatrix daran hängen. Bei Auswahllisten ist die Bezeichnung zugleich der gespeicherte Wert: Wird sie verwendet, lässt sie sich nicht umbenennen, nur deaktivieren.
 **Tabellen** (Stammdaten → Tabellen): Einheiten (mit UN/ECE-Code), Länder (ISO, EU-Kennzeichen), Artikelkategorien, MwSt.-Produktbuchungsgruppen, Lagerbuchungsgruppen, Zahlungsbedingungen, Zahlungsformen (UNTDID 4461), Lieferbedingungen (Incoterms), Versandarten, Zolltarifnummern, Sorten, Darreichungsformen und Adress-Schemata der E-Rechnung. Neue Datensätze legt man mit „+“ an; die Standard-Codelisten (Einheiten, EU-Länder, Incoterms, Zahlungsformen, Adress-Schemata) sind vorbelegt und ergänzbar. Alle Karten greifen per Auswahlfeld auf diese Tabellen zu und prüfen, dass der Eintrag existiert und aktiv ist.
 - Ein Code, der verwendet wird, lässt sich weder ändern noch löschen, nur deaktivieren (Spalte „Verwendet“). Jede Änderung steht im Audit Trail. Recht: **Stammdatentabellen pflegen** (Administrator, Einkauf).
 - **Artikelkarte** im Aufbau von Dynamics 365 Business Central mit Registern (FastTabs): Allgemein, Lager, Kosten & Buchung, Preise, Einheiten, Außenhandel & E-Beleg, Fertigung, Cannabis/Arzneimittel (BtM-Status, Sorte, Darreichungsform, THC/CBD-Deklaration und -Spezifikation, Anbauart, Qualität, PZN, Genehmigung). GTIN und PZN werden auf die Prüfziffer kontrolliert. Ist eine THC-/CBD-Spezifikation hinterlegt, kann die QS eine Charge mit Messwerten außerhalb nicht freigeben. Alternative Einheiten dienen der Umrechnung; gebucht wird in der Basiseinheit.

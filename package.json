@@ -1,6 +1,6 @@
 {
   "name": "phytops",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Phytops ERP – B2B-ERP für Import und Vertrieb von Medizinalcannabis",
   "main": "electron/main.js",
   "author": "Phytops",

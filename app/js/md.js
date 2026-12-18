@@ -41,10 +41,18 @@ const MD = {
     MC('code', 'Code', { req: true, max: 20 }), MC('name', 'Sortenname', { req: true }), MC('kind', 'Typ', { t: 'enum', en: ['', 'Sativa', 'Indica', 'Hybrid', 'Sonstige'] }), MC('thcMin', 'THC % von', { t: 'num' }), MC('thcMax', 'THC % bis', { t: 'num' }), MC('cbdMin', 'CBD % von', { t: 'num' }), MC('cbdMax', 'CBD % bis', { t: 'num' }), MC('active', 'Aktiv', { t: 'bool' })] },
   dosageForms: { label: 'Darreichungsformen', one: 'Darreichungsform', upper: true, info: 'z. B. Blüten, Extrakt, Granulat.', cols: [
     MC('code', 'Code', { req: true, max: 20 }), MC('name', 'Bezeichnung', { req: true }), MC('active', 'Aktiv', { t: 'bool' })] },
+  btmStati: { label: 'BtM-/Rechtsstatus', one: 'Rechtsstatus', upper: false, info: 'Auswahlliste für das Feld „BtM-/Rechtsstatus“ am Artikel. Die Bezeichnung wird am Artikel gespeichert.', cols: [
+    MC('code', 'Bezeichnung', { req: true, max: 80, d: 'wird am Artikel gespeichert' }), MC('name', 'Beschreibung'), MC('active', 'Aktiv', { t: 'bool' })] },
+  growMethods: { label: 'Anbauarten', one: 'Anbauart', upper: false, info: 'Auswahlliste für das Feld „Anbauart“ am Artikel.', cols: [
+    MC('code', 'Bezeichnung', { req: true, max: 80 }), MC('name', 'Beschreibung'), MC('active', 'Aktiv', { t: 'bool' })] },
+  qualities: { label: 'Qualitätsstufen', one: 'Qualitätsstufe', upper: false, info: 'Auswahlliste für das Feld „Qualität“ am Artikel (z. B. GMP, GACP).', cols: [
+    MC('code', 'Bezeichnung', { req: true, max: 80 }), MC('name', 'Beschreibung'), MC('active', 'Aktiv', { t: 'bool' })] },
+  permitKinds: { label: 'Erlaubnisarten', one: 'Erlaubnisart', upper: false, info: 'Auswahlliste für „Art der Erlaubnis“ bei Kunden und Lieferanten.', cols: [
+    MC('code', 'Bezeichnung', { req: true, max: 80 }), MC('name', 'Beschreibung'), MC('active', 'Aktiv', { t: 'bool' })] },
   einvSchemes: { label: 'Adress-Schemata (E-Rechnung)', one: 'Adress-Schema', upper: true, info: 'Kennungen der elektronischen Adresse (ISO 6523 / EAS), z. B. 0204 Leitweg-ID.', cols: [
     MC('code', 'Code', { req: true, re: /^[0-9A-Z]{2,4}$/ }), MC('name', 'Bezeichnung', { req: true }), MC('active', 'Aktiv', { t: 'bool' })] },
 };
-const MD_ORDER = ['uoms', 'countries', 'itemCats', 'vatGroups', 'postGroups', 'payTerms', 'payMeans', 'shipTerms', 'shipMethods', 'hsCodes', 'strains', 'dosageForms', 'einvSchemes'];
+const MD_ORDER = ['uoms', 'countries', 'itemCats', 'vatGroups', 'postGroups', 'payTerms', 'payMeans', 'shipTerms', 'shipMethods', 'hsCodes', 'strains', 'dosageForms', 'btmStati', 'growMethods', 'qualities', 'permitKinds', 'einvSchemes'];
 
 /* Standard-Codelisten (öffentliche Normen, keine Geschäftsdaten); Anwender können ergänzen und deaktivieren */
 const MD_SEED = {
@@ -56,17 +64,39 @@ const MD_SEED = {
   shipTerms: [['EXW', 'Ex Works (ab Werk)'], ['FCA', 'Free Carrier (frei Frachtführer)'], ['CPT', 'Carriage Paid To (frachtfrei)'], ['CIP', 'Carriage and Insurance Paid To'], ['DAP', 'Delivered at Place'], ['DPU', 'Delivered at Place Unloaded'], ['DDP', 'Delivered Duty Paid'], ['FAS', 'Free Alongside Ship'], ['FOB', 'Free On Board'], ['CFR', 'Cost and Freight'], ['CIF', 'Cost, Insurance and Freight']],
   einvSchemes: [['EM', 'E-Mail-Adresse'], ['0204', 'Leitweg-ID (Deutschland)'], ['9930', 'USt-IdNr. Deutschland'], ['0088', 'GLN (EAN-Standortnummer)'], ['0060', 'DUNS-Nummer'], ['0007', 'Organisationsnr. Schweden'], ['0192', 'Organisationsnr. Norwegen']],
 };
+const MD_SEED2 = {
+  itemCats: [['BLUETEN', 'Cannabisblüten', ''], ['EXTRAKTE', 'Cannabisextrakte', ''], ['DRONABINOL', 'Dronabinol / THC-Zubereitungen', ''], ['CBD', 'Cannabidiol (CBD)', ''], ['FERTIGARZNEI', 'Fertigarzneimittel', ''], ['REZEPTUR', 'Rezepturarzneimittel', ''], ['VERPACKUNG', 'Verpackungsmaterial', ''], ['VP-PRIM', 'Primärpackmittel', 'VERPACKUNG'], ['VP-SEK', 'Sekundärpackmittel', 'VERPACKUNG'], ['ETIKETTEN', 'Etiketten und Beipackzettel', 'VERPACKUNG']],
+  dosageForms: [['BLUETEN', 'Cannabisblüten, getrocknet'], ['BLUETEN-ZERKL', 'Cannabisblüten, zerkleinert/gemahlen'], ['EXTRAKT', 'Cannabisextrakt'], ['OEL', 'Öl zum Einnehmen'], ['TROPFEN', 'Tropfen zum Einnehmen'], ['KAPSELN', 'Kapseln'], ['SPRAY', 'Spray zur Anwendung in der Mundhöhle'], ['GRANULAT', 'Granulat'], ['ISOLAT', 'Isolat (kristallin)']],
+  strains: [['AMNESIA-HAZE', 'Amnesia Haze', 'Sativa'], ['JACK-HERER', 'Jack Herer', 'Sativa'], ['SUPER-LEMON-HAZE', 'Super Lemon Haze', 'Sativa'], ['NORTHERN-LIGHTS', 'Northern Lights', 'Indica'], ['GRANDDADDY-PURPLE', 'Granddaddy Purple', 'Indica'], ['OG-KUSH', 'OG Kush', 'Hybrid'], ['GIRL-SCOUT-COOKIES', 'Girl Scout Cookies', 'Hybrid'], ['BLUE-DREAM', 'Blue Dream', 'Hybrid'], ['WHITE-WIDOW', 'White Widow', 'Hybrid'], ['GELATO', 'Gelato', 'Hybrid'], ['HARLEQUIN', 'Harlequin (CBD-reich)', 'Sativa'], ['ACDC', 'ACDC (CBD-reich)', 'Hybrid']],
+  hsCodes: [['12119086', 'Pflanzen und Pflanzenteile für Pharmazie u. ä., andere (u. a. getrocknete Cannabisblüten)'], ['130219', 'Pflanzensäfte und -auszüge, andere (u. a. Cannabisextrakt), HS 1302.19'], ['293295', 'Tetrahydrocannabinole, alle Isomere (z. B. Dronabinol), HS 2932.95'], ['29329500', 'Tetrahydrocannabinole, alle Isomere (EU-Warennummer)']],
+  shipMethods: [['DHL-PAKET', 'DHL Paket'], ['DHL-EXPRESS', 'DHL Express'], ['UPS', 'UPS'], ['DPD', 'DPD'], ['SPEDITION', 'Spedition (Stückgut)'], ['KUEHL', 'Temperaturgeführter Transport'], ['KURIER', 'Sicherheits-/Wertkurier'], ['ABHOLUNG', 'Selbstabholung']],
+  payTerms: [['N0', 'Sofort fällig', 0, 0, 0], ['N14', '14 Tage netto', 14, 0, 0], ['N30', '30 Tage netto', 30, 0, 0], ['N60', '60 Tage netto', 60, 0, 0], ['S14-2', '14 Tage 2 % Skonto, 30 Tage netto', 30, 2, 14]],
+  btmStati: [['Betäubungsmittel (Anlage III BtMG)', 'Verkehrsfähig nur mit Erlaubnis nach BtMG'], ['Kein Betäubungsmittel', ''], ['Ausgenommene Zubereitung', 'Ausgenommene Zubereitung nach BtMG'], ['Noch nicht festgelegt', '']],
+  growMethods: [['Indoor', ''], ['Gewächshaus', ''], ['Outdoor', '']],
+  qualities: [['Pharmazeutische Qualität (GMP)', ''], ['GACP-konform', ''], ['Sonstige', '']],
+  permitKinds: [['BtM-Erlaubnis', ''], ['Großhandelserlaubnis (GDP)', ''], ['Herstellungs-/Einfuhrerlaubnis (GMP)', ''], ['Apothekenbetriebserlaubnis', ''], ['Sonstige', '']],
+};
+const MD_SEEDVER = 2;
+/* Vorbelegung: nur fehlende Codes werden ergänzt; je Datenbestand einmal je Stand der Codelisten (Stand 2) */
 function mdSeed(force) {
   if (!S.meta) S.meta = {};
-  const first = !S.meta.mdSeeded || force; S.meta.mdSeeded = true;
-  const add = (c, rows, f) => { if (!S[c]) S[c] = []; if (!first) return; rows.forEach(r => { if (!S[c].some(x => String(x.code).toLowerCase() === String(r[0]).toLowerCase())) S[c].push(Object.assign({ id: uid('md'), active: true }, f(r))); }); };
-  add('uoms', MD_SEED.uoms, r => ({ code: r[0], name: r[1], unece: r[2], dec: r[3] }));
-  add('countries', MD_SEED.countries, r => ({ code: r[0], name: r[1], iso3: r[2], eu: !!r[3], vatPrefix: r[4] }));
-  add('vatGroups', MD_SEED.vatGroups, r => ({ code: r[0], name: r[1], rate: r[2], cat: r[3], reason: r[4] }));
-  add('payMeans', MD_SEED.payMeans, r => ({ code: r[0], name: r[1], unece: r[2] }));
-  add('shipTerms', MD_SEED.shipTerms, r => ({ code: r[0], name: r[1] }));
-  add('einvSchemes', MD_SEED.einvSchemes, r => ({ code: r[0], name: r[1] }));
+  const run = force || (S.meta.mdSeedVer || (S.meta.mdSeeded ? 1 : 0)) < MD_SEEDVER, was1 = S.meta.mdSeeded || (S.meta.mdSeedVer || 0) >= 1;
+  const add = (c, rows, f, ver) => { const fresh = !S[c]; if (!S[c]) S[c] = []; if (!run) return; if (!fresh && ver === 1 && was1 && !force) return; rows.forEach(r => { if (!S[c].some(x => String(x.code).toLowerCase() === String(r[0]).toLowerCase())) S[c].push(Object.assign({ id: uid('md'), active: true }, f(r))); }); };
+  add('uoms', MD_SEED.uoms, r => ({ code: r[0], name: r[1], unece: r[2], dec: r[3] }), 1);
+  add('countries', MD_SEED.countries, r => ({ code: r[0], name: r[1], iso3: r[2], eu: !!r[3], vatPrefix: r[4] }), 1);
+  add('vatGroups', MD_SEED.vatGroups, r => ({ code: r[0], name: r[1], rate: r[2], cat: r[3], reason: r[4] }), 1);
+  add('payMeans', MD_SEED.payMeans, r => ({ code: r[0], name: r[1], unece: r[2] }), 1);
+  add('shipTerms', MD_SEED.shipTerms, r => ({ code: r[0], name: r[1] }), 1);
+  add('einvSchemes', MD_SEED.einvSchemes, r => ({ code: r[0], name: r[1] }), 1);
+  add('itemCats', MD_SEED2.itemCats, r => ({ code: r[0], name: r[1], parent: r[2] }), 2);
+  add('dosageForms', MD_SEED2.dosageForms, r => ({ code: r[0], name: r[1] }), 2);
+  add('strains', MD_SEED2.strains, r => ({ code: r[0], name: r[1], kind: r[2], thcMin: '', thcMax: '', cbdMin: '', cbdMax: '' }), 2);
+  add('hsCodes', MD_SEED2.hsCodes, r => ({ code: r[0], name: r[1] }), 2);
+  add('shipMethods', MD_SEED2.shipMethods, r => ({ code: r[0], name: r[1], track: '' }), 2);
+  add('payTerms', MD_SEED2.payTerms, r => ({ code: r[0], name: r[1], days: r[2], skPct: r[3] || '', skDays: r[4] || '', text: '' }), 2);
+  ['btmStati', 'growMethods', 'qualities', 'permitKinds'].forEach(c => add(c, MD_SEED2[c], r => ({ code: r[0], name: r[1] }), 2));
   MD_ORDER.forEach(c => { if (!S[c]) S[c] = []; });
+  if (run) { S.meta.mdSeeded = true; S.meta.mdSeedVer = MD_SEEDVER; }
 }
 /* Migration: bestehende Artikel/Partner auf die Tabellen abbilden, fehlende Codes werden angelegt */
 function mdMigrate() {
@@ -76,6 +106,7 @@ function mdMigrate() {
     if (it.uom) { const u = mdGet('uoms', it.uom); if (u) it.uom = u.code; else { const un = typeof UNIT_CODES !== 'undefined' ? UNIT_CODES[String(it.uom).toLowerCase()] : ''; ensure('uoms', it.uom, { name: it.uom, unece: un || 'C62', dec: 3 }); } }
     if (it.vatGroup === undefined) { const vg = S.vatGroups.find(v => v.rate === +it.vat); if (vg) it.vatGroup = vg.code; else if (it.vat !== undefined && it.vat !== '') { ensure('vatGroups', 'UST' + String(it.vat).replace('.', '_'), { name: 'Umsatzsteuer ' + it.vat + ' %', rate: +it.vat, cat: +it.vat > 0 ? 'S' : 'E', reason: '' }); it.vatGroup = 'UST' + String(it.vat).replace('.', '_'); } else it.vatGroup = ''; }
     if (it.sorte && !it.strain) { const code = String(it.sorte).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20); if (code) { ensure('strains', code, { name: it.sorte, kind: '', thcMin: 0, thcMax: 0, cbdMin: 0, cbdMax: 0 }); it.strain = code; } }
+    ['btmStatus', 'growMethod', 'quality'].forEach(k => { const c = { btmStatus: 'btmStati', growMethod: 'growMethods', quality: 'qualities' }[k]; if (it[k]) ensure(c, it[k], { name: '' }); });
     ['units', 'cat', 'gtin', 'hsCode', 'origin', 'form', 'postGroup', 'name2', 'searchName', 'btmStatus', 'manufacturerId', 'vendorId', 'vendorItemNo', 'storeNote', 'permitNo', 'permitUntil', 'pzn', 'terpenes', 'growMethod', 'quality', 'note'].forEach(k => { if (it[k] === undefined) it[k] = k === 'units' ? [] : ''; });
     ['leadDays', 'reorder', 'safety', 'maxStock', 'storeTempMin', 'storeTempMax', 'weightNet', 'weightGross', 'thcMin', 'thcMax', 'cbdMin', 'cbdMax'].forEach(k => { if (it[k] === undefined) it[k] = ''; });
     if (it.irradiated === undefined) it.irradiated = false; if (!it.btmStatus) it.btmStatus = it.reg ? MD_ENUM.btm[0] : MD_ENUM.btm[3];
@@ -83,6 +114,7 @@ function mdMigrate() {
   S.partners.forEach(p => {
     const cc = (p.country || 'DE').toUpperCase(); ensure('countries', cc, { name: cc, iso3: '', eu: false, vatPrefix: '' });
     if (p.payTerm === undefined) { const d = +p.terms || 0, code = 'N' + d; ensure('payTerms', code, { name: d + ' Tage netto', days: d, skPct: 0, skDays: 0, text: '' }); p.payTerm = code; }
+    if (p.erlaubnisArt) ensure('permitKinds', p.erlaubnisArt, { name: '' });
     if (p.endpointScheme) ensure('einvSchemes', p.endpointScheme, { name: p.endpointScheme });
     ['name2', 'searchName', 'street2', 'region', 'mobile', 'web', 'payMeans', 'shipTerms', 'shipMethod', 'lastAudit'].forEach(k => { if (p[k] === undefined) p[k] = ''; });
     if (p.auditMonths === undefined) p.auditMonths = ''; if (!p.contacts) p.contacts = p.contact ? [{ name: p.contact, func: '', email: p.email || '', phone: p.phone || '' }] : []; if (p.leadDays === undefined) p.leadDays = '';
@@ -103,7 +135,7 @@ const payMeansOf = code => mdGet('payMeans', code);
 const pgOf = code => mdGet('postGroups', code);
 const mdName = (c, code) => { const r = mdGet(c, code); return r ? r.name : ''; };
 /* Optionen für Auswahlfelder: aktive Einträge plus der aktuell gespeicherte Wert */
-const mdOpts = (c, cur, blank, fmt) => [...(blank === false ? [] : [['', '– keine Angabe –']]), ...(S[c] || []).filter(x => x.active !== false || String(x.code).toLowerCase() === String(cur ?? '').toLowerCase()).map(x => [x.code, fmt ? fmt(x) : x.code + ' · ' + x.name + (x.active === false ? ' (inaktiv)' : '')])];
+const mdOpts = (c, cur, blank, fmt) => [...(blank === false ? [] : [['', '– keine Angabe –']]), ...(S[c] || []).filter(x => x.active !== false || String(x.code).toLowerCase() === String(cur ?? '').toLowerCase()).map(x => [x.code, fmt ? fmt(x) : x.code + (x.name ? ' · ' + x.name : '') + (x.active === false ? ' (inaktiv)' : '')])];
 
 /* Verwendungsnachweis je Tabelle */
 function mdRefs(c, code) {
@@ -121,6 +153,10 @@ function mdRefs(c, code) {
     case 'hsCodes': return n(S.items, i => eq(i.hsCode));
     case 'strains': return n(S.items, i => eq(i.strain));
     case 'dosageForms': return n(S.items, i => eq(i.form));
+    case 'btmStati': return n(S.items, i => eq(i.btmStatus));
+    case 'growMethods': return n(S.items, i => eq(i.growMethod));
+    case 'qualities': return n(S.items, i => eq(i.quality));
+    case 'permitKinds': return n(S.partners, p => eq(p.erlaubnisArt));
     case 'einvSchemes': return n(S.partners, p => eq(p.endpointScheme));
   } return 0;
 }
@@ -207,7 +243,8 @@ function itemExtra(f, ex) {
   o.weightNet = mdNum(f.weightNet, 'Nettogewicht', 0); o.weightGross = mdNum(f.weightGross, 'Bruttogewicht', 0); if (o.weightNet !== '' && o.weightGross !== '' && o.weightGross < o.weightNet) throw new Error('Bruttogewicht ist kleiner als das Nettogewicht.');
   ['thcMin', 'thcMax', 'cbdMin', 'cbdMax'].forEach(k => { o[k] = mdNum(f[k], k.startsWith('thc') ? 'THC-Spezifikation' : 'CBD-Spezifikation', 0, 100); });
   if (o.thcMin !== '' && o.thcMax !== '' && o.thcMin > o.thcMax) throw new Error('THC-Spezifikation: „von“ ist größer als „bis“.'); if (o.cbdMin !== '' && o.cbdMax !== '' && o.cbdMin > o.cbdMax) throw new Error('CBD-Spezifikation: „von“ ist größer als „bis“.');
-  if (f.btmStatus && !MD_ENUM.btm.includes(f.btmStatus)) throw new Error('BtM-/Rechtsstatus: „' + f.btmStatus + '“ nicht zulässig (' + MD_ENUM.btm.join(' | ') + ').'); o.btmStatus = f.btmStatus || E.btmStatus || MD_ENUM.btm[3]; o.growMethod = MD_ENUM.grow.includes(f.growMethod || '') ? (f.growMethod || '') : ''; o.quality = MD_ENUM.quality.includes(f.quality || '') ? (f.quality || '') : ''; o.irradiated = !!f.irradiated;
+  { const dflt = mdGet('btmStati', MD_ENUM.btm[3]); o.btmStatus = mdRef('btmStati', f.btmStatus, 'BtM-/Rechtsstatus', E, 'btmStatus') || (E.btmStatus && mdGet('btmStati', E.btmStatus) ? E.btmStatus : (dflt && dflt.active !== false ? dflt.code : '')); }
+  o.growMethod = mdRef('growMethods', f.growMethod, 'Anbauart', E, 'growMethod'); o.quality = mdRef('qualities', f.quality, 'Qualität', E, 'quality'); o.irradiated = !!f.irradiated;
   o.permitNo = str('permitNo', 60); o.permitUntil = f.permitUntil || ''; if (o.permitUntil && !/^\d{4}-\d{2}-\d{2}$/.test(o.permitUntil)) throw new Error('Genehmigung gültig bis: ungültiges Datum.');
   const seen = new Set([o.uom.toLowerCase()]);
   o.units = (f.units || []).filter(u => u && u.uom).map(u => { const code = mdRef('uoms', u.uom, 'Alternative Einheit', null, ''); if (seen.has(code.toLowerCase())) throw new Error('Einheit „' + code + '“ ist doppelt (oder gleich der Basiseinheit).'); seen.add(code.toLowerCase()); const q = +u.qty; if (!(q > 0)) throw new Error('Umrechnung für „' + code + '“: Menge je Basiseinheit muss größer 0 sein.'); return { uom: code, qty: r4(q), sales: !!u.sales, purch: !!u.purch }; });
@@ -218,6 +255,7 @@ function partnerExtra(f, ex, kind) {
   o.name2 = str('name2', 100); o.searchName = str('searchName', 60); o.street2 = str('street2', 100); o.region = str('region', 60); o.mobile = str('mobile', 40); o.web = str('web', 200);
   if (o.web && !/^https?:\/\//i.test(o.web)) throw new Error('Webseite: bitte mit http:// oder https:// angeben.');
   o.country = mdRef('countries', (f.country || 'DE').toUpperCase(), 'Land', E, 'country') || 'DE';
+  o.erlaubnisArt = mdRef('permitKinds', f.erlaubnisArt, 'Art der Erlaubnis', E, 'erlaubnisArt');
   o.payTerm = mdRef('payTerms', f.payTerm, 'Zahlungsbedingung', E, 'payTerm'); if (o.payTerm) o.terms = payTermOf(o.payTerm).days;
   o.payMeans = mdRef('payMeans', f.payMeans, 'Zahlungsform', E, 'payMeans'); o.shipTerms = mdRef('shipTerms', f.shipTerms, 'Lieferbedingung', E, 'shipTerms'); o.shipMethod = mdRef('shipMethods', f.shipMethod, 'Versandart', E, 'shipMethod');
   if (f.endpointScheme) o.endpointScheme = mdRef('einvSchemes', f.endpointScheme, 'Adress-Schema', E, 'endpointScheme');
