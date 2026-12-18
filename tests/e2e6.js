@@ -1,0 +1,30 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'); const path = require('path');
+const BASE = 'http://localhost:8765/index.html'; const PW = 'Start123!'; const SHOT = process.env.SHOT || '';
+(async () => {
+  const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await br.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true }); await ctx.addInitScript(() => { window.__TESTDATA = true; });
+  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error' && !/accounts\.google|Failed to load resource/.test(m.text())) errs.push('CONSOLE ' + m.text()); });
+  let ok = 0, bad = 0; const T = async (n, f) => { try { await f(); ok++; console.log('✔', n); } catch (e) { bad++; console.log('✘', n, '→', e.message.split('\n')[0]); } };
+  const login = async u => { await page.fill('#lg', u); await page.fill('#lp', PW); await page.click('.lbox .btn.big'); await page.waitForSelector('.top'); };
+  const shot = async n => { if (SHOT) await page.screenshot({ path: path.join(SHOT, n + '.png') }); };
+  await page.goto(BASE); await page.waitForSelector('#lg');
+  await T('Testautomation nicht für Fachrolle sichtbar', async () => { await login('lager'); const t = await page.locator('nav, .side, #nav').first().innerText(); if (t.includes('Testautomation')) throw new Error('sichtbar'); await page.evaluate(() => A.logout()); await page.waitForSelector('#lg'); });
+  await login('admin');
+  await T('Seite Testautomation öffnet', async () => { await page.evaluate(() => A.go('testauto')); await page.waitForSelector('text=Prüfumfang'); });
+  const before = await page.evaluate(() => JSON.stringify(S));
+  await T('Alle Tests laufen durch (grün)', async () => { await page.click('text=Ausgewählte Tests ausführen'); await page.waitForSelector('text=Letzter Lauf', { timeout: 120000 }); const t = await page.locator('.card', { hasText: 'Letzter Lauf' }).first().innerText(); if (!/BESTANDEN/.test(t) || /NICHT BESTANDEN/.test(t)) throw new Error(t.slice(0, 200)); if (!/41 bestanden \/ 0 fehlgeschlagen/.test(t)) throw new Error(t.slice(0, 200)); });
+  await shot('testauto-ergebnis');
+  await T('Echter Datenbestand blieb unverändert (nur Audit + Protokoll neu)', async () => {
+    const r = await page.evaluate(b => { const a = JSON.parse(b), c = JSON.parse(JSON.stringify(S)); const out = { runs: (c.testRuns || []).length, auditAdded: c.audit.length - a.audit.length, last: c.audit[c.audit.length - 1].action };
+      ['items', 'partners', 'batches', 'gl', 'po', 'so', 'si', 'pi', 'users', 'ile'].forEach(k => { if (JSON.stringify(a[k]) !== JSON.stringify(c[k])) out.diff = (out.diff || '') + k + ' '; }); out.sandbox = SANDBOX; out.auditOk = verifyAudit().ok; return out; }, before);
+    if (r.diff) throw new Error('verändert: ' + r.diff); if (r.runs !== 1 || r.auditAdded !== 1 || r.last !== 'Testlauf') throw new Error(JSON.stringify(r)); if (r.sandbox || !r.auditOk) throw new Error(JSON.stringify(r)); });
+  await T('Lauf bleibt nach Neuladen im Protokoll, Benutzer angemeldet', async () => { await page.reload(); await page.waitForSelector('.top'); await page.evaluate(() => A.go('testauto')); await page.waitForSelector('text=Protokoll früherer Läufe'); });
+  await T('Einzelne Gruppe wählen und ausführen', async () => { await page.click('button:has-text("Keine")'); await page.click('button.btn.ghost:has-text("Grundlagen")'); await page.click('text=Ausgewählte Tests ausführen'); await page.waitForSelector('text=Letzter Lauf', { timeout: 60000 }); const t = await page.locator('.card', { hasText: 'Letzter Lauf' }).first().innerText(); if (!/6 bestanden \/ 0 fehlgeschlagen/.test(t)) throw new Error(t.slice(0, 200)); });
+  await T('Systemprüfung am echten Bestand', async () => { await page.click('text=Jetzt prüfen'); await page.waitForSelector('text=Audit-Kette'); const n = await page.locator('.card:has-text("Systemprüfung") .pill.bad').count(); if (n) throw new Error(n + ' Fehler'); });
+  await T('CSV-Export und Prüfbericht', async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.click('text=Ergebnis (CSV)')]); if (!/Testautomation_.*\.csv/.test(d.suggestedFilename())) throw new Error(d.suggestedFilename());
+    await page.evaluate(() => { window.__w = null; window.open = () => { const buf = []; window.__w = buf; return { document: { write: s => buf.push(s), close() { } }, print() { } }; }; }); await page.click('text=Prüfbericht (Druck/PDF)'); await page.waitForTimeout(500);
+    const h = await page.evaluate(() => (window.__w || []).join('')); if (!/Prüfbericht Testautomation/.test(h) || !/SHA-256/.test(h) || !/1\.8\.0/.test(h)) throw new Error('Bericht unvollständig'); });
+  await shot('testauto-seite');
+  if (errs.length) { console.log('JS-Fehler:', errs.slice(0, 5)); bad++; } else console.log('JS-Fehler: keine');
+  console.log(ok + ' bestanden, ' + bad + ' fehlgeschlagen'); await br.close(); process.exit(bad ? 1 : 0);
+})();
