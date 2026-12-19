@@ -11,11 +11,11 @@ B2B-ERP für Import und Vertrieb von Medizinalcannabis. Eigenständig, ohne Verb
 
 Ergebnis:
 - **Web-App:** `https://<benutzer>.github.io/<repo>/` (installierbar als PWA, Service Worker aktiv).
-- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.1.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
+- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.2.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
 
 ## 2. Installation unter Windows (nur durch Administrator)
 - Der Installer verlangt Administratorrechte (UAC) und installiert **für alle Benutzer** (`C:\Program Files\Phytops ERP`, Verknüpfungen auf allen Desktops/Startmenüs). So kann der Admin den Client für Anwender bereitstellen.
-- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.1.exe /S` (optional `/D=C:\Pfad`).
+- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.2.exe /S` (optional `/D=C:\Pfad`).
 - **Verschlüsselung:** Die Daten jedes Windows-Benutzers liegen in `%APPDATA%\Phytops ERP\data` und werden mit Windows DPAPI verschlüsselt. Sie sind nur unter dem jeweiligen Windows-Konto lesbar. Zusätzlich sind Passwörter gesalzen gehasht und das Audit-Protokoll per Hashkette gesichert.
 - Der Installer ist **nicht signiert**. SmartScreen meldet „Unbekannter Herausgeber“ → „Weitere Informationen → Trotzdem ausführen“. Für den Produktivbetrieb empfiehlt sich ein Code-Signing-Zertifikat.
 - Deinstallation entfernt die Daten nicht (bewusst).
@@ -197,6 +197,15 @@ Stammdaten → Dokumente. Ablage beliebiger Dokumente (PDF, Bilder, Office, XML 
 - **E-Rechnung**: Der UN/ECE-Mengencode kommt aus der Einheitentabelle, die EU-Zugehörigkeit aus der Ländertabelle, der Zahlungsart-Code aus der Zahlungsform des Kunden, der Zahlungstext aus der Zahlungsbedingung, die Steuerkategorie bei 0 % aus der MwSt.-Gruppe. GTIN, Zolltarifnummer und Ursprungsland des Artikels werden mit ausgegeben. Der KoSIT-Validator akzeptiert die erzeugten Dateien.
 - **Rapid Start** kennt jede Tabelle (Import und Export) sowie die neuen Artikel- und Partnerspalten (Referenzen immer über den Code).
 - Bestehende Daten werden beim Update automatisch auf die Tabellen abgebildet (fehlende Codes werden angelegt).
+
+## Testdaten löschen – Start in den Echtbetrieb (ab Version 1.9.2)
+Administration → Daten & Sicherung → **Testdaten löschen – Einrichtung behalten** (Recht „Datensicherung/Zurücksetzen“). Ablauf: Meldung bestätigen, wählen ob Lagerorte/-plätze mitgelöscht werden, zur Bestätigung **LEEREN** eintippen.
+- **Gelöscht:** Artikel, Kunden, Lieferanten, Bestellungen, Aufträge, Rechnungen, Chargen, Bestände, Sachposten, Bank, Anlagen, Inventuren, Dokumente samt Dateien, Testprotokolle und der Audit Trail. Nummernkreise beginnen wieder bei 1 (erster Artikel A-1001).
+- **Erhalten:** Benutzer samt Passwörtern, Rollen, Einstellungen (Firma, Mail, E-Rechnung, Freigaben), alle Stammdatentabellen, Kostenstellen, Webhooks und – wenn gewünscht – Lagerorte und Lagerplätze.
+- Der Audit Trail beginnt neu mit dem Eintrag „Testdaten gelöscht“ (mit Anzahl der entfernten Datensätze); die Hash-Kette ist wieder lückenlos gültig.
+- Vor dem Löschen legt Phytops automatisch eine Kopie des gesamten Stands an (lokaler Schlüssel `phytops.standalone.v1.vor-leeren`, nur die jeweils letzte). Zusätzlich vorher den JSON-Export nutzen, wenn die Testdaten noch gebraucht werden könnten.
+- **Wichtig:** Das ist nur für die Einrichtungs- und Testphase gedacht. Im Echtbetrieb ist ein gelöschter Audit Trail nicht zulässig; die Funktion sollte dann per Recht nur dem Administrator zugewiesen bleiben und nicht benutzt werden.
+- „Komplett zurücksetzen“ (daneben) setzt dagegen alles zurück, auch Benutzer, Einstellungen und Tabellen.
 
 ## Testautomation (ab Version 1.8.0)
 Kontrolle → **Testautomation** (Recht „Systemeinstellungen“, also Administrator). Die Seite führt 45 automatische Prüfszenarien per Klick aus: Anmeldung/Sperre, Rechte und Vier-Augen-Prinzip, E-Signatur, Einkauf → Wareneingang → Rechnung, QS-Freigabe und Vernichtung, Order-to-Cash, Gutschrift/Retoure/Storno, Buchungslogik und Bilanz, SKR03/Buchungsmatrix, Umsatzsteuer-Voranmeldung, Bankabgleich, Inventur, Anlagen, Mahnwesen, DATEV, Webhooks, Rapid-Start-Import, Umlagerung.

@@ -5,7 +5,7 @@
    Berechtigungen · Freigaben · Audit Trail (Hash-Kette)
    Eigenständig: eigener Speicherbereich, keine Verbindung zu anderen Apps.
    ========================================================================== */
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.9.2';
 const STORE_KEY = 'phytops.standalone.v1';
 const SESS_KEY = 'phytops.standalone.session';
 const AI_KEY = 'phytops.standalone.ai';
@@ -1057,6 +1057,23 @@ function resetAll(demo) {
   need('admin.data'); demo = !!demo && TESTDATA(); const who = me().login; S = blank(demo); CUR = 'u_admin'; sess.set({ uid: 'u_admin', ts: Date.now() });
   audit('System zurückgesetzt', 'System', 'Reset', demo ? 'mit Demo-Daten' : 'leer (nur Administrator)', null, { id: 'u_admin', login: who, name: 'Administrator', roleId: 'admin' }); save();
   if (demo) seedDemo(); CUR = 'u_admin'; sess.set({ uid: 'u_admin', ts: Date.now() }); save();
+}
+
+/* Testdaten löschen: Bewegungs- und Stammdaten (Artikel, Partner, Belege, Chargen, Buchungen, Audit Trail, Dokumente …) werden entfernt.
+   Erhalten bleiben die Einrichtung: Benutzer, Rollen, Einstellungen, Stammdatentabellen, Kostenstellen, Webhooks und (optional) Lagerorte/-plätze.
+   Nummernkreise beginnen wieder bei 1. Vorher wird eine Kopie des Datenstands gesichert (Schlüssel *.vor-leeren). */
+function clearData(opts) {
+  need('admin.data'); opts = opts || {}; const old = S, me_ = me(), cnt = { items: old.items.length, partners: old.partners.length, batches: old.batches.length, gl: old.gl.length, audit: old.audit.length };
+  const shas = (old.dms || []).map(d => ({ sha: d.sha, id: d.id })); let saved = true;
+  try { NS().setItem(STORE_KEY + '.vor-leeren', JSON.stringify(old)); } catch (e) { saved = false; }
+  const fresh = blank0(false);
+  fresh.users = old.users; fresh.roles = old.roles; fresh.settings = old.settings; fresh.settings.demoMode = false;
+  if (!opts.dropLocations) { fresh.locations = old.locations; fresh.bins = old.bins; } else { fresh.settings.locMap = { recv: '', release: '', block: '' }; }
+  ['costCenters', 'hooks'].forEach(k => { if (old[k]) fresh[k] = old[k]; }); MD_ORDER.forEach(k => { fresh[k] = old[k] || []; });
+  fresh.meta = { seq: old.meta.seq, cnt: {}, created: old.meta.created, mdSeeded: old.meta.mdSeeded, mdSeedVer: old.meta.mdSeedVer, appVer: old.meta.appVer, clearedAt: new Date().toISOString() };
+  S = fresh; migrate();
+  audit('Testdaten gelöscht', 'System', 'Leeren', 'Artikel ' + cnt.items + ', Partner ' + cnt.partners + ', Chargen ' + cnt.batches + ', Sachposten ' + cnt.gl + ', Audit-Einträge ' + cnt.audit + ' entfernt; Einrichtung (Benutzer, Rollen, Einstellungen, Tabellen' + (opts.dropLocations ? '' : ', Lagerorte') + ') behalten' + (saved ? '; Sicherung des Vorstands angelegt' : '; Sicherung nicht möglich'), null, { id: me_.id, login: me_.login, name: me_.name, roleId: me_.roleId });
+  save(); return { cnt, shas, saved };
 }
 
 /* ---------- Auswertungen & Kontrollen ---------- */

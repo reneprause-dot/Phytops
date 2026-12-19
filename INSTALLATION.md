@@ -1,4 +1,4 @@
-# Phytops ERP – Installationsanleitung (Version 1.9.1)
+# Phytops ERP – Installationsanleitung (Version 1.9.2)
 
 Diese Anleitung führt Schritt für Schritt von der Datei `phytops.zip` bis zum ersten Login. Es gibt zwei Betriebsarten:
 
@@ -40,7 +40,7 @@ Die Setup-Datei wird nicht auf Ihrem Rechner gebaut, sondern automatisch von Git
    - **installer**: baut die Windows-Setup-Datei (dauert einige Minuten).
 
 ### A5. Setup-Datei herunterladen
-Im abgeschlossenen Lauf unter **Artifacts** das Paket **Phytops-Setup** herunterladen, ZIP entpacken. Darin liegt `Phytops-Setup-1.9.1.exe`.
+Im abgeschlossenen Lauf unter **Artifacts** das Paket **Phytops-Setup** herunterladen, ZIP entpacken. Darin liegt `Phytops-Setup-1.9.2.exe`.
 Alternativ: ein **Release** anlegen (Releases → Draft a new release); die Exe wird dann automatisch angehängt.
 
 > **Hinweis:** Der Windows-Installer wurde bisher noch nie in der Pipeline gebaut. Falls der Job `installer` fehlschlägt, öffnen Sie das Protokoll des Schritts und schicken Sie mir die Fehlermeldung; die Web-App ist davon unabhängig.
@@ -55,15 +55,15 @@ Alternativ: ein **Release** anlegen (Releases → Draft a new release); die Exe 
 - Ca. 600 MB freier Platz.
 
 ### B2. Interaktive Installation
-1. `Phytops-Setup-1.9.1.exe` mit Doppelklick starten. Die Abfrage der Benutzerkontensteuerung (UAC) mit Administratorkonto bestätigen.
+1. `Phytops-Setup-1.9.2.exe` mit Doppelklick starten. Die Abfrage der Benutzerkontensteuerung (UAC) mit Administratorkonto bestätigen.
 2. Falls SmartScreen „Unbekannter Herausgeber“ meldet: **Weitere Informationen → Trotzdem ausführen**. Der Installer ist nicht signiert (siehe B5).
 3. Installationsordner wählen (Standard `C:\Program Files\Phytops ERP`) und installieren.
 4. Es wird **für alle Benutzer** installiert; Verknüpfungen entstehen auf dem Desktop und im Startmenü.
 
 ### B3. Stille Installation (Softwareverteilung, Gruppenrichtlinie)
 ```
-Phytops-Setup-1.9.1.exe /S
-Phytops-Setup-1.9.1.exe /S /D=D:\Apps\Phytops
+Phytops-Setup-1.9.2.exe /S
+Phytops-Setup-1.9.2.exe /S /D=D:\Apps\Phytops
 ```
 (`/D=` muss der letzte Parameter sein und darf keine Anführungszeichen enthalten.)
 
