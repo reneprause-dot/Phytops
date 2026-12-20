@@ -91,7 +91,7 @@ function astRefresh() { const el = document.getElementById('ast'); if (!el) retu
 async function astSend(q) {
   const inp = document.getElementById('astq'); q = (q || (inp && inp.value) || '').trim(); if (!q || AST.busy) return;
   AST.msgs.push({ role: 'user', text: q }); AST.busy = true; astRefresh();
-  try { const a = await askAI(q); tx(() => audit('KI-Anfrage', 'Assistent', me().login, 'Seite ' + UI.page + ' · Frage-Länge ' + q.length)); AST.msgs.push({ role: 'assistant', text: a }); }
+  try { const a = await askAI(q); logEvent('KI-Anfrage', 'Assistent', me().login, 'Seite ' + UI.page + ' · Frage-Länge ' + q.length); AST.msgs.push({ role: 'assistant', text: a }); }
   catch (e) { AST.msgs.push({ role: 'assistant', text: '⚠ ' + e.message }); }
   AST.busy = false; astRefresh(); const b = document.getElementById('astb'); if (b) b.scrollTop = b.scrollHeight;
 }

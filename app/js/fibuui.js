@@ -238,7 +238,7 @@ PAGES.iface = () => {
   }
   return h;
 };
-A.datev = () => { try { const e = datevExport(UI.ifc); dlBytes('EXTF_Buchungsstapel_' + UI.ifc.from + '_' + UI.ifc.to + '.csv', 'text/csv', toCp1252(e.text)); toast(e.n + ' Buchungszeilen exportiert'); tx(() => audit('DATEV-Export', 'System', 'DATEV', UI.ifc.from + ' bis ' + UI.ifc.to + ' · ' + e.n + ' Zeilen')); } catch (e) { toast(e.message, 'err'); } };
+A.datev = () => { try { const e = datevExport(UI.ifc); dlBytes('EXTF_Buchungsstapel_' + UI.ifc.from + '_' + UI.ifc.to + '.csv', 'text/csv', toCp1252(e.text)); toast(e.n + ' Buchungszeilen exportiert'); logEvent('DATEV-Export', 'System', 'DATEV', UI.ifc.from + ' bis ' + UI.ifc.to + ' · ' + e.n + ' Zeilen'); } catch (e) { toast(e.message, 'err'); } };
 A.jsonExp = () => { try { const keys = Object.keys(UI.ifc.sel).filter(k => UI.ifc.sel[k]); if (!keys.length) throw new Error('Bitte mindestens einen Datensatz wählen.'); const o = tx(() => exportJson(keys)); dlFile('phytops-export-' + today() + '.json', JSON.stringify(o, null, 1), 'application/json'); } catch (e) { toast(e.message, 'err'); } render(); };
 A.kpExp = () => { try { dlFile('kontenplan-salden.csv', csvOf(exportKontenplan()[0], exportKontenplan().slice(1)), 'text/csv'); } catch (e) { toast(e.message, 'err'); } };
 A.sendBox = async () => { try { const r = await sendOutbox(); toast(r.note || (r.sent + ' gesendet' + (r.failed ? ', ' + r.failed + ' fehlgeschlagen' : '')), r.failed ? 'err' : ''); } catch (e) { toast(e.message, 'err'); } render(); };

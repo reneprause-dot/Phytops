@@ -26,7 +26,7 @@ function rsDownload(key, fmt) {
   try {
     const x = rsExport(key), lab = (RS[key] || RSX[key]).label, base = 'phytops-' + key + '-' + today();
     if (fmt === 'xlsx') dlBytes(base + '.xlsx', XLSX_MIME, rsBuildXLSX(lab, x.head, x.rows)); else dlFile(base + '.csv', rsCsvText(x.head, x.rows), 'text/csv;charset=utf-8');
-    tx(() => audit('Datenexport', 'Export', key, lab + ' · ' + x.rows.length + ' Zeilen · ' + fmt.toUpperCase())); toast(x.rows.length + ' Zeilen exportiert');
+    logEvent('Datenexport', 'Export', key, lab + ' · ' + x.rows.length + ' Zeilen · ' + fmt.toUpperCase()); toast(x.rows.length + ' Zeilen exportiert');
   } catch (e) { toast(e.message, 'err'); }
 }
 const RS_PILL = { neu: 'ok', aktualisiert: 'info', Fehler: 'bad' };

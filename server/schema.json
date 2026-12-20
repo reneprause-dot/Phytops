@@ -1,0 +1,2315 @@
+{
+ "scalars": [
+  "v",
+  "meta",
+  "settings"
+ ],
+ "tables": [
+  {
+   "coll": "roles",
+   "table": "ph_roles",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "system",
+     "t": "bool"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "users",
+   "table": "ph_users",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "login",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "roleId",
+     "t": "str",
+     "fk": "roles"
+    },
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "mustChange",
+     "t": "bool"
+    },
+    {
+     "n": "failed",
+     "t": "num"
+    },
+    {
+     "n": "locked",
+     "t": "bool"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "locations",
+   "table": "ph_locations",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "type",
+     "t": "str"
+    },
+    {
+     "n": "avail",
+     "t": "bool"
+    },
+    {
+     "n": "useBins",
+     "t": "bool"
+    },
+    {
+     "n": "defBin",
+     "t": "str"
+    },
+    {
+     "n": "active",
+     "t": "bool"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "bins",
+   "table": "ph_bins",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "locId",
+     "t": "str",
+     "fk": "locations"
+    },
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "active",
+     "t": "bool"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "uoms",
+   "table": "ph_uoms",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "unece",
+     "t": "str"
+    },
+    {
+     "n": "dec",
+     "t": "num"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "countries",
+   "table": "ph_countries",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "iso3",
+     "t": "str"
+    },
+    {
+     "n": "eu",
+     "t": "bool"
+    },
+    {
+     "n": "vatPrefix",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "vatGroups",
+   "table": "ph_vatGroups",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "rate",
+     "t": "num"
+    },
+    {
+     "n": "cat",
+     "t": "str"
+    },
+    {
+     "n": "reason",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "payMeans",
+   "table": "ph_payMeans",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "unece",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "shipTerms",
+   "table": "ph_shipTerms",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "einvSchemes",
+   "table": "ph_einvSchemes",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "itemCats",
+   "table": "ph_itemCats",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "parent",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "dosageForms",
+   "table": "ph_dosageForms",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "strains",
+   "table": "ph_strains",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "kind",
+     "t": "str"
+    },
+    {
+     "n": "thcMin",
+     "t": "str"
+    },
+    {
+     "n": "thcMax",
+     "t": "str"
+    },
+    {
+     "n": "cbdMin",
+     "t": "str"
+    },
+    {
+     "n": "cbdMax",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "hsCodes",
+   "table": "ph_hsCodes",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "shipMethods",
+   "table": "ph_shipMethods",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "track",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "payTerms",
+   "table": "ph_payTerms",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "days",
+     "t": "num"
+    },
+    {
+     "n": "skPct",
+     "t": "str"
+    },
+    {
+     "n": "skDays",
+     "t": "str"
+    },
+    {
+     "n": "text",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "btmStati",
+   "table": "ph_btmStati",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "growMethods",
+   "table": "ph_growMethods",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "qualities",
+   "table": "ph_qualities",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "permitKinds",
+   "table": "ph_permitKinds",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "active",
+     "t": "bool"
+    },
+    {
+     "n": "code",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "postGroups",
+   "table": "ph_postGroups",
+   "key": "id",
+   "append": false,
+   "cols": [],
+   "children": []
+  },
+  {
+   "coll": "items",
+   "table": "ph_items",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "type",
+     "t": "str"
+    },
+    {
+     "n": "uom",
+     "t": "str"
+    },
+    {
+     "n": "sorte",
+     "t": "str"
+    },
+    {
+     "n": "thc",
+     "t": "num"
+    },
+    {
+     "n": "cbd",
+     "t": "num"
+    },
+    {
+     "n": "reg",
+     "t": "bool"
+    },
+    {
+     "n": "vat",
+     "t": "num"
+    },
+    {
+     "n": "stdCost",
+     "t": "num"
+    },
+    {
+     "n": "price",
+     "t": "num"
+    },
+    {
+     "n": "prodCost",
+     "t": "num"
+    },
+    {
+     "n": "blocked",
+     "t": "bool"
+    },
+    {
+     "n": "name2",
+     "t": "str"
+    },
+    {
+     "n": "searchName",
+     "t": "str"
+    },
+    {
+     "n": "cat",
+     "t": "str"
+    },
+    {
+     "n": "vatGroup",
+     "t": "str"
+    },
+    {
+     "n": "postGroup",
+     "t": "str"
+    },
+    {
+     "n": "hsCode",
+     "t": "str"
+    },
+    {
+     "n": "origin",
+     "t": "str"
+    },
+    {
+     "n": "strain",
+     "t": "str"
+    },
+    {
+     "n": "form",
+     "t": "str"
+    },
+    {
+     "n": "gtin",
+     "t": "str"
+    },
+    {
+     "n": "pzn",
+     "t": "str"
+    },
+    {
+     "n": "manufacturerId",
+     "t": "str"
+    },
+    {
+     "n": "vendorId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "vendorItemNo",
+     "t": "str"
+    },
+    {
+     "n": "storeNote",
+     "t": "str"
+    },
+    {
+     "n": "terpenes",
+     "t": "str"
+    },
+    {
+     "n": "note",
+     "t": "str"
+    },
+    {
+     "n": "leadDays",
+     "t": "str"
+    },
+    {
+     "n": "reorder",
+     "t": "str"
+    },
+    {
+     "n": "safety",
+     "t": "str"
+    },
+    {
+     "n": "maxStock",
+     "t": "str"
+    },
+    {
+     "n": "storeTempMin",
+     "t": "str"
+    },
+    {
+     "n": "storeTempMax",
+     "t": "str"
+    },
+    {
+     "n": "weightNet",
+     "t": "str"
+    },
+    {
+     "n": "weightGross",
+     "t": "str"
+    },
+    {
+     "n": "thcMin",
+     "t": "str"
+    },
+    {
+     "n": "thcMax",
+     "t": "str"
+    },
+    {
+     "n": "cbdMin",
+     "t": "str"
+    },
+    {
+     "n": "cbdMax",
+     "t": "str"
+    },
+    {
+     "n": "btmStatus",
+     "t": "str"
+    },
+    {
+     "n": "growMethod",
+     "t": "str"
+    },
+    {
+     "n": "quality",
+     "t": "str"
+    },
+    {
+     "n": "irradiated",
+     "t": "bool"
+    },
+    {
+     "n": "permitNo",
+     "t": "str"
+    },
+    {
+     "n": "permitUntil",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "created",
+     "t": "str"
+    },
+    {
+     "n": "auto",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "bom",
+     "table": "ph_items_bom",
+     "cols": [
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "partners",
+   "table": "ph_partners",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "kind",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "street",
+     "t": "str"
+    },
+    {
+     "n": "zip",
+     "t": "str"
+    },
+    {
+     "n": "city",
+     "t": "str"
+    },
+    {
+     "n": "country",
+     "t": "str"
+    },
+    {
+     "n": "contact",
+     "t": "str"
+    },
+    {
+     "n": "email",
+     "t": "str"
+    },
+    {
+     "n": "vatId",
+     "t": "str"
+    },
+    {
+     "n": "erlaubnisArt",
+     "t": "str"
+    },
+    {
+     "n": "erlaubnis",
+     "t": "str"
+    },
+    {
+     "n": "erlaubnisBis",
+     "t": "str"
+    },
+    {
+     "n": "terms",
+     "t": "num"
+    },
+    {
+     "n": "creditLimit",
+     "t": "num"
+    },
+    {
+     "n": "taxNo",
+     "t": "str"
+    },
+    {
+     "n": "regNo",
+     "t": "str"
+    },
+    {
+     "n": "phone",
+     "t": "str"
+    },
+    {
+     "n": "iban",
+     "t": "str"
+    },
+    {
+     "n": "bic",
+     "t": "str"
+    },
+    {
+     "n": "buyerRef",
+     "t": "str"
+    },
+    {
+     "n": "einvFormat",
+     "t": "str"
+    },
+    {
+     "n": "einvTransport",
+     "t": "str"
+    },
+    {
+     "n": "einvEmail",
+     "t": "str"
+    },
+    {
+     "n": "endpointScheme",
+     "t": "str"
+    },
+    {
+     "n": "endpointId",
+     "t": "str"
+    },
+    {
+     "n": "orderRefRequired",
+     "t": "bool"
+    },
+    {
+     "n": "name2",
+     "t": "str"
+    },
+    {
+     "n": "searchName",
+     "t": "str"
+    },
+    {
+     "n": "street2",
+     "t": "str"
+    },
+    {
+     "n": "region",
+     "t": "str"
+    },
+    {
+     "n": "mobile",
+     "t": "str"
+    },
+    {
+     "n": "web",
+     "t": "str"
+    },
+    {
+     "n": "payTerm",
+     "t": "str"
+    },
+    {
+     "n": "payMeans",
+     "t": "str"
+    },
+    {
+     "n": "shipTerms",
+     "t": "str"
+    },
+    {
+     "n": "shipMethod",
+     "t": "str"
+    },
+    {
+     "n": "leadDays",
+     "t": "str"
+    },
+    {
+     "n": "lastAudit",
+     "t": "str"
+    },
+    {
+     "n": "auditMonths",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "editedBy",
+     "t": "str"
+    },
+    {
+     "n": "auto",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "po",
+   "table": "ph_po",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "vendorId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "delivery",
+     "t": "str"
+    },
+    {
+     "n": "note",
+     "t": "str"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "editedBy",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_po_lines",
+     "cols": [
+      {
+       "n": "id",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "vat",
+       "t": "num"
+      },
+      {
+       "n": "recv",
+       "t": "num"
+      },
+      {
+       "n": "inv",
+       "t": "num"
+      },
+      {
+       "n": "del",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "mo",
+   "table": "ph_mo",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "itemId",
+     "t": "str",
+     "fk": "items"
+    },
+    {
+     "n": "qty",
+     "t": "num"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "note",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "editedBy",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "comp",
+     "table": "ph_mo_comp",
+     "cols": [
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "batches",
+   "table": "ph_batches",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "itemId",
+     "t": "str",
+     "fk": "items"
+    },
+    {
+     "n": "vendorLot",
+     "t": "str"
+    },
+    {
+     "n": "origin",
+     "t": "str"
+    },
+    {
+     "n": "src",
+     "t": "str"
+    },
+    {
+     "n": "srcNo",
+     "t": "str"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "expiry",
+     "t": "str"
+    },
+    {
+     "n": "thcDecl",
+     "t": "num"
+    },
+    {
+     "n": "cbdDecl",
+     "t": "num"
+    },
+    {
+     "n": "thc",
+     "t": "num"
+    },
+    {
+     "n": "cbd",
+     "t": "num"
+    },
+    {
+     "n": "qtyIn",
+     "t": "num"
+    },
+    {
+     "n": "qty",
+     "t": "num"
+    },
+    {
+     "n": "value",
+     "t": "num"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "pos",
+     "table": "ph_batches_pos",
+     "cols": [
+      {
+       "n": "loc",
+       "t": "str"
+      },
+      {
+       "n": "bin",
+       "t": "str"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "gr",
+   "table": "ph_gr",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "poId",
+     "t": "str",
+     "fk": "po"
+    },
+    {
+     "n": "poNo",
+     "t": "str"
+    },
+    {
+     "n": "vendorId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "deliveryNote",
+     "t": "str"
+    },
+    {
+     "n": "importRef",
+     "t": "str"
+    },
+    {
+     "n": "sealOk",
+     "t": "bool"
+    },
+    {
+     "n": "tempOk",
+     "t": "bool"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "ts",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_gr_lines",
+     "cols": [
+      {
+       "n": "poLineId",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "batchId",
+       "t": "str",
+       "fk": "batches"
+      },
+      {
+       "n": "batchNo",
+       "t": "str"
+      },
+      {
+       "n": "vendorLot",
+       "t": "str"
+      },
+      {
+       "n": "expiry",
+       "t": "str"
+      },
+      {
+       "n": "thcDecl",
+       "t": "num"
+      },
+      {
+       "n": "cbdDecl",
+       "t": "num"
+      },
+      {
+       "n": "locId",
+       "t": "str",
+       "fk": "locations"
+      },
+      {
+       "n": "binId",
+       "t": "str"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "pi",
+   "table": "ph_pi",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "vendorId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "vendorInvNo",
+     "t": "str"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "due",
+     "t": "str"
+    },
+    {
+     "n": "freight",
+     "t": "num"
+    },
+    {
+     "n": "net",
+     "t": "num"
+    },
+    {
+     "n": "vat",
+     "t": "num"
+    },
+    {
+     "n": "gross",
+     "t": "num"
+    },
+    {
+     "n": "paid",
+     "t": "num"
+    },
+    {
+     "n": "grir",
+     "t": "num"
+    },
+    {
+     "n": "diff",
+     "t": "num"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "editedBy",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    },
+    {
+     "n": "postedBy",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_pi_lines",
+     "cols": [
+      {
+       "n": "poId",
+       "t": "str",
+       "fk": "po"
+      },
+      {
+       "n": "poNo",
+       "t": "str"
+      },
+      {
+       "n": "poLineId",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "poPrice",
+       "t": "num"
+      },
+      {
+       "n": "vat",
+       "t": "num"
+      },
+      {
+       "n": "net",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "so",
+   "table": "ph_so",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "customerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "delivery",
+     "t": "str"
+    },
+    {
+     "n": "custRef",
+     "t": "str"
+    },
+    {
+     "n": "note",
+     "t": "str"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "editedBy",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_so_lines",
+     "cols": [
+      {
+       "n": "id",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "vat",
+       "t": "num"
+      },
+      {
+       "n": "recv",
+       "t": "num"
+      },
+      {
+       "n": "inv",
+       "t": "num"
+      },
+      {
+       "n": "del",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "dn",
+   "table": "ph_dn",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "soId",
+     "t": "str",
+     "fk": "so"
+    },
+    {
+     "n": "soNo",
+     "t": "str"
+    },
+    {
+     "n": "customerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "carrier",
+     "t": "str"
+    },
+    {
+     "n": "note",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "ts",
+     "t": "str"
+    },
+    {
+     "n": "totalCost",
+     "t": "num"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_dn_lines",
+     "cols": [
+      {
+       "n": "soLineId",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "batchId",
+       "t": "str",
+       "fk": "batches"
+      },
+      {
+       "n": "batchNo",
+       "t": "str"
+      },
+      {
+       "n": "vendorLot",
+       "t": "str"
+      },
+      {
+       "n": "expiry",
+       "t": "str"
+      },
+      {
+       "n": "thc",
+       "t": "num"
+      },
+      {
+       "n": "cbd",
+       "t": "num"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "cost",
+       "t": "num"
+      },
+      {
+       "n": "returned",
+       "t": "num"
+      },
+      {
+       "n": "from",
+       "t": "str"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "si",
+   "table": "ph_si",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "soId",
+     "t": "str",
+     "fk": "so"
+    },
+    {
+     "n": "soNo",
+     "t": "str"
+    },
+    {
+     "n": "customerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "serviceDate",
+     "t": "str"
+    },
+    {
+     "n": "due",
+     "t": "str"
+    },
+    {
+     "n": "net",
+     "t": "num"
+    },
+    {
+     "n": "vat",
+     "t": "num"
+    },
+    {
+     "n": "gross",
+     "t": "num"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "paid",
+     "t": "num"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "createdBy",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    },
+    {
+     "n": "cancelled",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_si_lines",
+     "cols": [
+      {
+       "n": "soLineId",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "vat",
+       "t": "num"
+      },
+      {
+       "n": "net",
+       "t": "num"
+      },
+      {
+       "n": "credited",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "cn",
+   "table": "ph_cn",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "kind",
+     "t": "str"
+    },
+    {
+     "n": "type",
+     "t": "str"
+    },
+    {
+     "n": "docId",
+     "t": "str"
+    },
+    {
+     "n": "docNo",
+     "t": "str"
+    },
+    {
+     "n": "partnerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "customerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "soNo",
+     "t": "str"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "due",
+     "t": "str"
+    },
+    {
+     "n": "serviceDate",
+     "t": "str"
+    },
+    {
+     "n": "reason",
+     "t": "str"
+    },
+    {
+     "n": "isCN",
+     "t": "bool"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "freight",
+     "t": "num"
+    },
+    {
+     "n": "cc",
+     "t": "str"
+    },
+    {
+     "n": "net",
+     "t": "num"
+    },
+    {
+     "n": "vat",
+     "t": "num"
+    },
+    {
+     "n": "gross",
+     "t": "num"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    },
+    {
+     "n": "applied",
+     "t": "num"
+    },
+    {
+     "n": "refundOpen",
+     "t": "num"
+    },
+    {
+     "n": "refunded",
+     "t": "num"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_cn_lines",
+     "cols": [
+      {
+       "n": "soLineId",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "price",
+       "t": "num"
+      },
+      {
+       "n": "vat",
+       "t": "num"
+      },
+      {
+       "n": "net",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "ret",
+   "table": "ph_ret",
+   "key": "id",
+   "append": false,
+   "cols": [],
+   "children": []
+  },
+  {
+   "coll": "tr",
+   "table": "ph_tr",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "reason",
+     "t": "str"
+    },
+    {
+     "n": "status",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "ts",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "lines",
+     "table": "ph_tr_lines",
+     "cols": [
+      {
+       "n": "batchId",
+       "t": "str",
+       "fk": "batches"
+      },
+      {
+       "n": "batchNo",
+       "t": "str"
+      },
+      {
+       "n": "itemId",
+       "t": "str",
+       "fk": "items"
+      },
+      {
+       "n": "qty",
+       "t": "num"
+      },
+      {
+       "n": "fromLoc",
+       "t": "str"
+      },
+      {
+       "n": "fromBin",
+       "t": "str"
+      },
+      {
+       "n": "toLoc",
+       "t": "str"
+      },
+      {
+       "n": "toBin",
+       "t": "str"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "pay",
+   "table": "ph_pay",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "kind",
+     "t": "str"
+    },
+    {
+     "n": "docId",
+     "t": "str"
+    },
+    {
+     "n": "docNo",
+     "t": "str"
+    },
+    {
+     "n": "partnerId",
+     "t": "str",
+     "fk": "partners"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "amount",
+     "t": "num"
+    },
+    {
+     "n": "skonto",
+     "t": "num"
+    },
+    {
+     "n": "ref",
+     "t": "str"
+    },
+    {
+     "n": "glNo",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "gls",
+     "table": "ph_pay_gls",
+     "cols": [
+      {
+       "n": "acc",
+       "t": "str"
+      },
+      {
+       "n": "d",
+       "t": "num"
+      },
+      {
+       "n": "c",
+       "t": "num"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "ile",
+   "table": "ph_ile",
+   "key": "id",
+   "append": true,
+   "cols": [
+    {
+     "n": "no",
+     "t": "num"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "type",
+     "t": "str"
+    },
+    {
+     "n": "itemId",
+     "t": "str",
+     "fk": "items"
+    },
+    {
+     "n": "batchId",
+     "t": "str",
+     "fk": "batches"
+    },
+    {
+     "n": "batchNo",
+     "t": "str"
+    },
+    {
+     "n": "qty",
+     "t": "num"
+    },
+    {
+     "n": "value",
+     "t": "num"
+    },
+    {
+     "n": "docNo",
+     "t": "str"
+    },
+    {
+     "n": "locId",
+     "t": "str",
+     "fk": "locations"
+    },
+    {
+     "n": "binId",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "gl",
+   "table": "ph_gl",
+   "key": "id",
+   "append": true,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "date",
+     "t": "str"
+    },
+    {
+     "n": "acc",
+     "t": "str"
+    },
+    {
+     "n": "d",
+     "t": "num"
+    },
+    {
+     "n": "c",
+     "t": "num"
+    },
+    {
+     "n": "text",
+     "t": "str"
+    },
+    {
+     "n": "src",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "ts",
+     "t": "str"
+    }
+   ],
+   "children": []
+  },
+  {
+   "coll": "audit",
+   "table": "ph_audit",
+   "key": "seq",
+   "append": true,
+   "cols": [
+    {
+     "n": "ts",
+     "t": "str"
+    },
+    {
+     "n": "user",
+     "t": "str"
+    },
+    {
+     "n": "userName",
+     "t": "str"
+    },
+    {
+     "n": "role",
+     "t": "str"
+    },
+    {
+     "n": "action",
+     "t": "str"
+    },
+    {
+     "n": "objType",
+     "t": "str"
+    },
+    {
+     "n": "objId",
+     "t": "str"
+    },
+    {
+     "n": "details",
+     "t": "str"
+    },
+    {
+     "n": "prev",
+     "t": "str"
+    },
+    {
+     "n": "hash",
+     "t": "str"
+    }
+   ],
+   "children": [
+    {
+     "field": "changes",
+     "table": "ph_audit_changes",
+     "cols": [
+      {
+       "n": "f",
+       "t": "str"
+      },
+      {
+       "n": "old",
+       "t": "str"
+      },
+      {
+       "n": "new",
+       "t": "str"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "coll": "mails",
+   "table": "ph_mails",
+   "key": "id",
+   "append": true,
+   "cols": [],
+   "children": []
+  },
+  {
+   "coll": "procRuns",
+   "table": "ph_procRuns",
+   "key": "id",
+   "append": false,
+   "cols": [
+    {
+     "n": "no",
+     "t": "str"
+    },
+    {
+     "n": "ts",
+     "t": "str"
+    },
+    {
+     "n": "by",
+     "t": "str"
+    },
+    {
+     "n": "byName",
+     "t": "str"
+    },
+    {
+     "n": "name",
+     "t": "str"
+    },
+    {
+     "n": "skip",
+     "t": "bool"
+    },
+    {
+     "n": "ok",
+     "t": "bool"
+    },
+    {
+     "n": "done",
+     "t": "num"
+    }
+   ],
+   "children": [
+    {
+     "field": "steps",
+     "table": "ph_procRuns_steps",
+     "cols": [
+      {
+       "n": "t",
+       "t": "str"
+      },
+      {
+       "n": "label",
+       "t": "str"
+      },
+      {
+       "n": "ok",
+       "t": "bool"
+      },
+      {
+       "n": "msg",
+       "t": "str"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

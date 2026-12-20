@@ -10,7 +10,9 @@ function tb(cols, rows, click) {
   if (!rows.length) return '<div class="empty">Keine Einträge.</div>';
   return `<div class="tw"><table><thead><tr>${cols.map(c => `<th class="${c[2] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${click ? ` class="cl" onclick="${click(r)}"` : ''}>${cols.map(c => `<td class="${c[2] || ''}" data-l="${esc(c[0])}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+let LISTMOD = null; /* Archiv/Offen-Filter (archive.js) */
 function listPage(title, actions, cols, rows, click, textFn, extra) {
+  if (LISTMOD) { const m = LISTMOD; rows = rows.filter(m.keep); title = m.title || title; if (m.noActions) actions = ''; extra = (m.extra || '') + (extra || ''); }
   const q = UI.q.toLowerCase(), r = q ? rows.filter(x => textFn(x).toLowerCase().includes(q)) : rows;
   return `<div class="ph"><h2>${title}</h2><div class="pa"><input class="srch" placeholder="Suchen …" value="${esc(UI.q)}" onchange="UI.q=this.value;render()">${actions || ''}</div></div>${extra || ''}<div class="muted small cnt">${r.length} von ${rows.length} Einträgen</div>${tb(cols, r, click)}`;
 }
@@ -42,9 +44,9 @@ function loginHtml() {
   <div class="lbox"><h1>Willkommen bei Phytops</h1><div class="lsub">Anmelden an Ihrer Betriebsumgebung</div>
   <label class="f"><span>Benutzername</span><input id="lg" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')$('#lp').focus()"></label>
   <label class="f"><span>Passwort</span><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')A.login()"></label>
-  <div id="lerr" class="err" style="display:none"></div><button class="btn big" onclick="A.login()">Anmelden</button>
+  <div id="lerr" class="err" style="display:none"></div><button class="btn big" onclick="A.login()">Anmelden</button><div class="muted small" style="margin-top:12px;text-align:center">Betriebsart: <b>${typeof connLabel === 'function' ? esc(connLabel()) : 'Einzelplatz (lokal)'}</b> · <a href="#" onclick="A.conn();return false">ändern</a></div>
   ${demo ? `<div class="demo"><b>Demo-Modus</b><br>Benutzer: ${S.users.filter(u => u.active).map(u => `<a href="#" onclick="$('#lg').value='${u.login}';$('#lp').value='${DEMO_PW}';return false">${u.login}</a>`).join(' · ')}<br>Passwort: <code>${DEMO_PW}</code> (Klick auf Benutzer füllt aus)</div>` : ''}
-  <div class="lnote">Eigenständiges System · Daten werden lokal auf diesem Gerät gespeichert.</div>
+  <div class="lnote">${typeof REMOTE !== 'undefined' && REMOTE.on ? 'Mehrbenutzerbetrieb · Daten liegen zentral auf dem Phytops-Server.' : 'Eigenständiges System · Daten werden lokal auf diesem Gerät gespeichert.'}</div>
   <div class="lbadges"><div><b>Audit-Trail</b>SHA-256-Kette</div><div><b>Rollen</b>Rechte &amp; SoD</div><div><b>Chargen</b>QS &amp; FEFO</div><div><b>E-Rechnung</b>EN 16931</div></div>
   <div class="lver">Phytops ERP · Version ${APP_VERSION}</div></div></div>`;
 }

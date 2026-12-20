@@ -1,0 +1,17 @@
+{
+  "port": 8443,
+  "host": "0.0.0.0",
+  "serveApp": true,
+  "db": {
+    "type": "mssql",
+    "options": {
+      "server": "SQLSERVER01",
+      "port": 1433,
+      "database": "Phytops",
+      "user": "phytops_app",
+      "password": "HIER-KENNWORT-EINTRAGEN",
+      "options": { "encrypt": true, "trustServerCertificate": true }
+    }
+  },
+  "tls": { "pfx": "C:\\ProgramData\\Phytops\\server.pfx", "passphrase": "PFX-KENNWORT" }
+}

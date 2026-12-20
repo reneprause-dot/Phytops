@@ -5,7 +5,7 @@
    Berechtigungen · Freigaben · Audit Trail (Hash-Kette)
    Eigenständig: eigener Speicherbereich, keine Verbindung zu anderen Apps.
    ========================================================================== */
-const APP_VERSION = '1.9.2';
+const APP_VERSION = '1.11.0';
 const STORE_KEY = 'phytops.standalone.v1';
 const SESS_KEY = 'phytops.standalone.session';
 const AI_KEY = 'phytops.standalone.ai';
@@ -20,7 +20,7 @@ const PERMS = [
   ['view.lager', 'Lager & Chargen ansehen', 'Ansicht'], ['view.fertigung', 'Fertigung ansehen', 'Ansicht'],
   ['view.verkauf', 'Verkauf ansehen', 'Ansicht'], ['view.finanzen', 'Finanzen ansehen', 'Ansicht'],
   ['view.audit', 'Audit Trail ansehen', 'Ansicht'],
-  ['item.edit', 'Artikel anlegen/ändern', 'Stammdaten'], ['loc.edit', 'Lagerorte/Lagerplätze pflegen', 'Stammdaten'], ['md.edit', 'Stammdatentabellen pflegen (Einheiten, Länder, Kategorien, Buchungsgruppen …)', 'Stammdaten'], ['partner.edit', 'Lieferanten/Kunden anlegen/ändern', 'Stammdaten'],
+  ['item.edit', 'Artikel anlegen/ändern', 'Stammdaten'], ['loc.edit', 'Lagerorte/Lagerplätze pflegen', 'Stammdaten'], ['proc.run', 'Prozess-Automat ausführen (Testdurchläufe mit echten Datensätzen, überspringt Freigaben/Vier-Augen)', 'Administration'], ['md.edit', 'Stammdatentabellen pflegen (Einheiten, Länder, Kategorien, Buchungsgruppen …)', 'Stammdaten'], ['partner.edit', 'Lieferanten/Kunden anlegen/ändern', 'Stammdaten'],
   ['partner.approve', 'Lieferanten/Kunden qualifizieren', 'Stammdaten'],
   ['po.edit', 'Bestellung erfassen', 'Einkauf'], ['po.approve', 'Bestellung freigeben', 'Einkauf'],
   ['gr.post', 'Wareneingang buchen', 'Einkauf'], ['stock.move', 'Umlagerung buchen', 'Lager'], ['pi.post', 'Eingangsrechnung buchen', 'Einkauf'],
@@ -42,7 +42,7 @@ const PERMS = [
 ];
 const ALLV = ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'view.finanzen', 'view.audit'];
 const DEFAULT_ROLES = [
-  { id: 'admin', name: 'Administrator (System)', system: true, perms: [...ALLV, 'admin.users', 'admin.roles', 'admin.settings', 'admin.data', 'loc.edit', 'data.import', 'data.export', 'ai.use', 'acc.edit', 'dms.edit', 'dms.delete', 'md.edit'] },
+  { id: 'admin', name: 'Administrator (System)', system: true, perms: [...ALLV, 'admin.users', 'admin.roles', 'admin.settings', 'admin.data', 'loc.edit', 'data.import', 'data.export', 'ai.use', 'acc.edit', 'dms.edit', 'dms.delete', 'md.edit', 'proc.run'] },
   { id: 'einkauf', name: 'Einkauf', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'item.edit', 'md.edit', 'partner.edit', 'po.edit', 'data.import', 'data.export', 'ai.use'] },
   { id: 'lager', name: 'Lager / Logistik / Fertigung', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'gr.post', 'dn.post', 'mo.edit', 'mo.complete', 'stock.move', 'loc.edit', 'ret.post', 'data.import', 'data.export', 'ai.use'] },
   { id: 'qs', name: 'Qualitätssicherung (QS)', perms: ['view.stamm', 'view.einkauf', 'view.lager', 'view.fertigung', 'view.verkauf', 'view.audit', 'item.edit', 'partner.approve', 'batch.qc', 'batch.destroy', 'mo.release', 'stock.move', 'data.export', 'ai.use'] },
@@ -195,6 +195,7 @@ function migrate() {
   }
   rebuildAcc();
   S.roles.forEach(r => { if (!r.v17) { r.v17 = true; const add = { admin: ['acc.edit', 'dms.edit', 'dms.delete'], einkauf: ['dms.edit'], lager: ['inv.count', 'dms.edit'], qs: ['inv.count', 'inv.post', 'dms.edit', 'dms.delete'], vertrieb: ['dms.edit'], fibu: ['acc.edit', 'bank.post', 'dun.post', 'ust.post', 'asset.edit', 'inv.post', 'dms.edit'], migration: ['acc.edit', 'dms.edit'], leitung: ['inv.post', 'ust.post', 'dms.delete'] }[r.id] || []; add.forEach(k => { if (!r.perms.includes(k)) r.perms.push(k); }); } });
+  S.roles.forEach(r => { if (!r.v20) { r.v20 = true; if (r.id === 'admin' && !r.perms.includes('proc.run')) r.perms.push('proc.run'); } });
   S.roles.forEach(r => { if (!r.v19) { r.v19 = true; if (r.id === 'admin' || ['item.edit', 'partner.edit', 'acc.edit', 'loc.edit'].some(k => r.perms.includes(k))) if (!r.perms.includes('md.edit')) r.perms.push('md.edit'); } });
   S.roles.forEach(r => { if (r.perms.includes('si.post') && !r.perms.includes('si.einvoice') && !r.einvMigrated) { r.perms.push('si.einvoice'); } r.einvMigrated = true; });
 }
@@ -205,16 +206,17 @@ function tx(fn) { if (TX_BULK) return fn(); const snap = JSON.stringify(S); try 
 function as(uidv, fn) { const o = CUR; CUR = uidv; try { return fn(); } finally { CUR = o; } }
 const me = () => S && CUR ? S.users.find(u => u.id === CUR) : null;
 const roleOf = u => u ? S.roles.find(r => r.id === u.roleId) : null;
-function can(p) { const r = roleOf(me()); return !!r && r.perms.includes(p); }
+let AUTOMAT = false; /* Prozess-Automat: überspringt Rechte, Vier-Augen-Prinzip und E-Signatur nur während eines ausdrücklich gestarteten Durchlaufs (siehe procauto.js) */
+function can(p) { if (AUTOMAT) return true; const r = roleOf(me()); return !!r && r.perms.includes(p); }
 function need(p) { if (!can(p)) { const pl = PERMS.find(x => x[0] === p); throw new Error('Keine Berechtigung: „' + (pl ? pl[1] : p) + '“ ist für Ihre Rolle nicht freigegeben.'); } }
-function fourEyes(creatorId, what) { if (S.settings.fourEyes && creatorId === CUR) throw new Error('Vier-Augen-Prinzip: ' + what + ' darf nicht durch denselben Benutzer erfolgen, der den Vorgang erfasst hat.'); }
+function fourEyes(creatorId, what) { if (AUTOMAT) return; if (S.settings.fourEyes && creatorId === CUR) throw new Error('Vier-Augen-Prinzip: ' + what + ' darf nicht durch denselben Benutzer erfolgen, der den Vorgang erfasst hat.'); }
 
 /* ---------- Passwörter, Anmeldung, Sitzung ---------- */
 function hashPw(pw, salt) { let h = salt + '|' + pw; for (let i = 0; i < 2000; i++) h = sha256(h + salt); return h; }
 function mkPw(pw) { const salt = sha256(String(Math.random()) + Date.now()).slice(0, 16); return { salt, hash: hashPw(pw, salt) }; }
 const pwOK = (u, pw) => !!u && !!u.pw && hashPw(String(pw ?? ''), u.pw.salt) === u.pw.hash;
 function pwPolicy(pw) { if (!pw || pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) throw new Error('Passwort: mindestens 8 Zeichen, mit Buchstaben und Ziffern.'); }
-function signCheck(sig) { if (!S.settings.eSign) return; if (!sig || !pwOK(me(), sig)) throw new Error('E-Signatur fehlgeschlagen: Passwort falsch oder nicht angegeben.'); }
+function signCheck(sig) { if (AUTOMAT || !S.settings.eSign) return; if (!sig || !pwOK(me(), sig)) throw new Error('E-Signatur fehlgeschlagen: Passwort falsch oder nicht angegeben.'); }
 const sess = { get() { try { return JSON.parse(sessionStorage.getItem(SESS_KEY)); } catch (e) { return null; } }, set(v) { if (SANDBOX) return; try { v ? sessionStorage.setItem(SESS_KEY, JSON.stringify(v)) : sessionStorage.removeItem(SESS_KEY); } catch (e) { } } };
 function login(lg, pw) {
   const sys = { id: '-', name: '(nicht angemeldet)', roleId: '-' };
@@ -244,7 +246,7 @@ function changePw(oldPw, newPw) {
 /* ---------- Audit Trail (Hash-Kette) ---------- */
 function auditHash(prev, e) { return sha256(prev + '|' + JSON.stringify([e.seq, e.ts, e.user, e.role, e.action, e.objType, e.objId, e.details, e.changes])); }
 function audit(action, objType, objId, details, changes, actor) {
-  const a = actor || me() || { id: '-', name: '(System)', roleId: '-' };
+  const a0 = actor || me() || { id: '-', name: '(System)', roleId: '-' }; const a = AUTOMAT && !actor ? { id: a0.id, login: a0.login || a0.id, name: 'Prozess-Automat (' + (a0.name || a0.login) + ')', roleId: a0.roleId } : a0; if (AUTOMAT) details = (details ? details + ' ' : '') + '[Prozess-Automat]';
   const prev = S.audit.length ? S.audit[S.audit.length - 1].hash : 'GENESIS';
   const rl = S.roles.find(r => r.id === a.roleId);
   const e = { seq: S.audit.length + 1, ts: new Date().toISOString(), user: a.login || a.id, userName: a.name, role: rl ? rl.name : '-', action, objType, objId: String(objId || ''), details: details || '', changes: changes || [], prev };
@@ -1043,6 +1045,9 @@ function recordEinv(siId, r) {
 }
 function getAI() { try { return Object.assign({ enabled: false, model: 'claude-sonnet-5-5', key: '' }, JSON.parse(NS().getItem(AI_KEY) || '{}')); } catch (e) { return { enabled: false, model: 'claude-sonnet-5-5', key: '' }; } }
 function saveAI(f) { need('admin.settings'); const o = { enabled: !!f.enabled, model: (f.model || 'claude-sonnet-5-5').trim(), key: (f.key || '').trim() }; NS().setItem(AI_KEY, JSON.stringify(o)); tx(() => audit('KI-Assistent konfiguriert', 'System', 'KI', (o.enabled ? 'aktiv' : 'inaktiv') + ' · Modell ' + o.model + ' · Schlüssel ' + (o.key ? 'hinterlegt' : 'leer'))); }
+/* Protokolleintrag aus der Oberfläche (Druck, Export, Prüfung …) – im Serverbetrieb wird er auf dem Server geschrieben */
+function logEvent(action, objType, objId, details) { return tx(() => { if (!me()) throw new Error('Nicht angemeldet.'); audit(String(action).slice(0, 80), String(objType).slice(0, 60), String(objId || '').slice(0, 120), String(details || '').slice(0, 400)); }); }
+function setArchiveMode(m) { return tx(() => { need('admin.settings'); S.settings.archiveMode = m === 'done' ? 'done' : 'posted'; audit('Einstellung geändert', 'System', 'Archiv', 'Archivregel: ' + S.settings.archiveMode); }); }
 function exportJSON() { need('admin.data'); tx(() => audit('Datensicherung exportiert', 'System', 'Backup', S.audit.length + ' Audit-Einträge')); return JSON.stringify(S); }
 function importJSON(text) {
   return tx(() => {
@@ -1067,7 +1072,7 @@ function clearData(opts) {
   const shas = (old.dms || []).map(d => ({ sha: d.sha, id: d.id })); let saved = true;
   try { NS().setItem(STORE_KEY + '.vor-leeren', JSON.stringify(old)); } catch (e) { saved = false; }
   const fresh = blank0(false);
-  fresh.users = old.users; fresh.roles = old.roles; fresh.settings = old.settings; fresh.settings.demoMode = false;
+  fresh.procScn = old.procScn || []; fresh.users = old.users; fresh.roles = old.roles; fresh.settings = old.settings; fresh.settings.demoMode = false;
   if (!opts.dropLocations) { fresh.locations = old.locations; fresh.bins = old.bins; } else { fresh.settings.locMap = { recv: '', release: '', block: '' }; }
   ['costCenters', 'hooks'].forEach(k => { if (old[k]) fresh[k] = old[k]; }); MD_ORDER.forEach(k => { fresh[k] = old[k] || []; });
   fresh.meta = { seq: old.meta.seq, cnt: {}, created: old.meta.created, mdSeeded: old.meta.mdSeeded, mdSeedVer: old.meta.mdSeedVer, appVer: old.meta.appVer, clearedAt: new Date().toISOString() };

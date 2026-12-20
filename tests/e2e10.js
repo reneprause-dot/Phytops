@@ -1,0 +1,30 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright'); const fs = require('fs'), os = require('os'), path = require('path');
+const { createServer } = require('../server/server.js');
+(async () => {
+  const file = path.join(os.tmpdir(), 'phytops-e2e10-' + process.pid + '.db'); for (const e of ['', '-wal', '-shm']) try { fs.unlinkSync(file + e); } catch (_) { }
+  const s = await createServer({ port: 0, db: { type: 'sqlite', file }, maxBodyMB: 60, serveApp: true }); const port = await s.listen(), base = 'http://localhost:' + port;
+  const api = async (p, b, t) => (await (await fetch(base + p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: JSON.stringify(b) })).json());
+  const cmd = async (t, fn, args) => api('/api/cmd', { fn, args }, t);
+  let a = await api('/api/login', { login: 'admin', password: 'Admin123!' }); await cmd(a.token, 'changePw', ['Admin123!', 'Server-Test1!']); a = await api('/api/login', { login: 'admin', password: 'Server-Test1!' });
+  const su = await cmd(a.token, 'saveUser', [{ login: 'erika', name: 'Erika Einkauf', roleId: 'einkauf', password: 'Geheim123' }]); if (!su.ok) throw new Error(JSON.stringify(su));
+  let e = await api('/api/login', { login: 'erika', password: 'Geheim123' }); await cmd(e.token, 'changePw', ['Geheim123', 'Geheim456']);
+  const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }); const errs = [];
+  const mk = async () => { const c = await br.newContext({ viewport: { width: 1280, height: 900 } }); const p = await c.newPage(); p.on('pageerror', x => errs.push(x.message)); p.on('dialog', d => d.accept()); return p; };
+  const pa = await mk(), pb = await mk(); let ok = 0, bad = 0; const T = async (n, f) => { try { await f(); ok++; console.log('✔', n); } catch (x) { bad++; console.log('✘', n, '→', x.message.split('\n')[0]); } };
+  const login = async (p, u, pw) => { await p.goto(base + '/index.html'); await p.waitForSelector('#lg'); await p.fill('#lg', u); await p.fill('#lp', pw); await p.click('.lbox .btn.big'); await p.waitForSelector('.top'); };
+  await T('Browser meldet sich am Server an (Betriebsart „Server“), keine Kennwort-Hashes im Client', async () => { await pa.goto(base + '/index.html'); await pa.waitForSelector('#lg'); const t = await pa.textContent('.lbox'); if (!/Betriebsart: Server/.test(t)) throw new Error(t.slice(0, 200)); await login(pa, 'admin', 'Server-Test1!'); const r = await pa.evaluate(() => ({ on: REMOTE.on, nopw: S.users.every(u => !u.pw), me: me().login })); if (!r.on || !r.nopw || r.me !== 'admin') throw new Error(JSON.stringify(r)); });
+  await T('Zweiter Anwender (Einkauf) in eigener Sitzung angemeldet', async () => { await login(pb, 'erika', 'Geheim456'); const r = await pb.evaluate(() => me().roleId); if (r !== 'einkauf') throw new Error(r); });
+  await T('Admin legt per Prozess-Automat Artikel/Lieferant an – Einkäufer sieht sie nach kurzer Zeit (Live-Abgleich)', async () => {
+    await pa.evaluate(() => paRun({ name: 'x', skip: true, stop: true, steps: [{ t: 'item', p: { mode: 'new' } }, { t: 'vendor', p: { mode: 'new' } }] })); await pb.waitForFunction(() => S.items.length === 1 && S.partners.length === 1, null, { timeout: 9000 }); });
+  await T('Einkäufer legt Bestellung an (Rechte am Server geprüft) – Admin sieht sie live und in der Liste', async () => {
+    await pb.evaluate(() => { const v = S.partners[0], i = S.items[0]; const id = savePO({ vendorId: v.id, lines: [{ itemId: i.id, qty: 100, price: 5, vat: 19 }] }); submitPO(id); }); const st = await pb.evaluate(() => S.po[0].status); if (st !== 'Freigegeben') throw new Error(st);
+    await pa.waitForFunction(() => S.po.length === 1, null, { timeout: 9000 }); await pa.evaluate(() => A.go('po')); await pa.waitForSelector('main >> text=PO-'.replace('PO-', 'Bestellungen')); const n = await pa.evaluate(() => document.querySelector('main').innerText.includes(S.po[0].no)); if (!n) throw new Error('Bestellung nicht in der Liste'); });
+  await T('Rechte gelten am Server: Einkäufer darf keine Benutzer anlegen; Fehlermeldung erscheint im Client', async () => { const m = await pb.evaluate(() => { try { saveUser({ login: 'x', name: 'x', roleId: 'qs', password: 'Geheim123' }); return 'kein Fehler'; } catch (e) { return e.message; } }); if (!/Keine Berechtigung/.test(m)) throw new Error(m); });
+  await T('Beide Anwender buchen gleichzeitig – nichts geht verloren', async () => {
+    const r = await Promise.all([pa.evaluate(() => { for (let i = 0; i < 10; i++) logEvent('A', 'T', 'a' + i, 'par2'); }), pb.evaluate(() => { for (let i = 0; i < 10; i++) logEvent('B', 'T', 'b' + i, 'par2'); })]);
+    const n = s.eng.S().audit.filter(x => x.details === 'par2').length; if (n !== 20) throw new Error(n); await pa.waitForFunction(() => S.audit.filter(x => x.details === 'par2').length === 20, null, { timeout: 9000 }); await pb.waitForFunction(() => S.audit.filter(x => x.details === 'par2').length === 20, null, { timeout: 9000 }); });
+  await T('Seite neu laden: Anmeldung bleibt (Sitzung), Daten kommen vom Server', async () => { await pb.reload(); await pb.waitForSelector('.top'); const n = await pb.evaluate(() => S.po.length); if (n !== 1) throw new Error(n); });
+  await T('Abmelden: kein Zugriff mehr mit dem alten Token', async () => { const tok = await pb.evaluate(() => REMOTE.token); await pb.evaluate(() => { logout(); render(); }); const r = await fetch(base + '/api/state', { headers: { Authorization: 'Bearer ' + tok } }); if (r.status !== 401) throw new Error(r.status); });
+  await T('Keine JS-Fehler; Server-Datenbank enthält Bestellung relational', async () => { if (errs.length) throw new Error(errs[0]); const q = (await s.db.exec('select count(*) c from ph_po_lines')).rows[0].c; if (q !== 1) throw new Error(q); });
+  console.log(ok + ' bestanden, ' + bad + ' fehlgeschlagen'); await br.close(); await s.close(); for (const x of ['', '-wal', '-shm']) try { fs.unlinkSync(file + x); } catch (_) { } if (bad) process.exitCode = 1;
+})();
