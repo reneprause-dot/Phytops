@@ -198,7 +198,7 @@ Stammdaten → Dokumente. Ablage beliebiger Dokumente (PDF, Bilder, Office, XML 
 - **Rapid Start** kennt jede Tabelle (Import und Export) sowie die neuen Artikel- und Partnerspalten (Referenzen immer über den Code).
 - Bestehende Daten werden beim Update automatisch auf die Tabellen abgebildet (fehlende Codes werden angelegt).
 
-## Testdaten löschen – Start in den Echtbetrieb (ab Version 1.11.0)
+## Testdaten löschen – Start in den Echtbetrieb (ab Version 1.9.2)
 Administration → Daten & Sicherung → **Testdaten löschen – Einrichtung behalten** (Recht „Datensicherung/Zurücksetzen“). Ablauf: Meldung bestätigen, wählen ob Lagerorte/-plätze mitgelöscht werden, zur Bestätigung **LEEREN** eintippen.
 - **Gelöscht:** Artikel, Kunden, Lieferanten, Bestellungen, Aufträge, Rechnungen, Chargen, Bestände, Sachposten, Bank, Anlagen, Inventuren, Dokumente samt Dateien, Testprotokolle und der Audit Trail. Nummernkreise beginnen wieder bei 1 (erster Artikel A-1001).
 - **Erhalten:** Benutzer samt Passwörtern, Rollen, Einstellungen (Firma, Mail, E-Rechnung, Freigaben), alle Stammdatentabellen, Kostenstellen, Webhooks und – wenn gewünscht – Lagerorte und Lagerplätze.
@@ -238,3 +238,7 @@ Kontrolle → **Prozess-Automat** (nur Administrator, Recht „Prozess-Automat a
 ## Einzelplatz oder Server (ab Version 1.11.0)
 
 Phytops läuft wahlweise lokal (Einzelplatz) oder im Mehrbenutzerbetrieb gegen einen zentralen Phytops-Server mit SQL Server. Einrichtung, Betrieb und Grenzen: siehe **SERVER.md**. Auf der Anmeldemaske zeigt „Betriebsart“ an, wohin die App verbunden ist; dort lässt sich die Serveradresse eintragen oder wieder auf Einzelplatz umstellen.
+
+## Navigation: einklappbare Kategorien (ab Version 1.12.0)
+
+Ein Klick auf eine Kategorie in der linken Navigation (z. B. „Einkauf“) klappt sie zu bzw. auf; zugeklappt bleibt nur die gerade geöffnete Seite sichtbar. Der Zustand wird mit jedem Klick **je Benutzer** auf dem verwendeten Gerät/Browser gespeichert. Zusätzlich zeigt die Navigation für die Standardrollen (Einkauf, Lager, QS, Vertrieb, Finanzbuchhaltung) nur die **für die Abteilung relevanten Bereiche**; über „Weitere Bereiche“ am Ende lassen sich die übrigen (im Rahmen der eigenen Rechte) einblenden bzw. wieder ausblenden. Administrator, Geschäftsleitung, Datenmigration und eigene Rollen sehen alle Bereiche, auf die sie Rechte haben.

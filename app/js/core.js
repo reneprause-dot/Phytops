@@ -5,7 +5,7 @@
    Berechtigungen · Freigaben · Audit Trail (Hash-Kette)
    Eigenständig: eigener Speicherbereich, keine Verbindung zu anderen Apps.
    ========================================================================== */
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const STORE_KEY = 'phytops.standalone.v1';
 const SESS_KEY = 'phytops.standalone.session';
 const AI_KEY = 'phytops.standalone.ai';

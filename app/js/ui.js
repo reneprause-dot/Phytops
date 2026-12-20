@@ -55,7 +55,7 @@ function render() {
   if (!CUR) { UI.modal = null; AST.open = false; root.innerHTML = loginHtml(); $('#ast').className = 'ast'; drawModal(); return; }
   if (!pageAllowed(UI.page)) UI.page = 'dash';
   const u = me(), r = roleOf(u), tk = tasks().length;
-  const nav = NAV.map(([g_, items]) => { const its = items.filter(i => pageAllowed(i[0])); if (!its.length) return ''; return `<div class="ng">${g_ ? `<div class="nh">${g_}</div>` : ''}${its.map(i => `<a class="${UI.page === i[0] ? 'on' : ''}" onclick="A.go('${i[0]}')"><span class="ic">${i[2]}</span>${i[1]}${i[0] === 'appr' && tk ? `<span class="bdg">${tk}</span>` : ''}</a>`).join('')}</div>`; }).join('');
+  const nav = navHtml(tk);
   const demoSw = S.settings.demoMode ? `<select class="qsw" title="Demo: Benutzer wechseln (ohne Passwort)" onchange="A.quick(this.value)">${S.users.filter(x => x.active).map(x => `<option value="${x.id}" ${x.id === CUR ? 'selected' : ''}>${esc(x.name)} (${esc(roleOf(x).name.split(' ')[0])})</option>`).join('')}</select>` : '';
   root.innerHTML = `<header class="top"><button class="burger" onclick="UI.nav=!UI.nav;render()">☰</button><div class="brand"><img src="icons/logo.svg" alt=""><span>PHYT<b>OPS</b></span> <small>ERP · v${APP_VERSION}</small></div><div class="sp"></div>
    ${demoSw}<div class="usr"><b>${esc(u.name)}</b><span>${esc(r.name)}</span></div>
