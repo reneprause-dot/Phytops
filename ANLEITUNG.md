@@ -11,11 +11,11 @@ B2B-ERP für Import und Vertrieb von Medizinalcannabis. Eigenständig, ohne Verb
 
 Ergebnis:
 - **Web-App:** `https://<benutzer>.github.io/<repo>/` (installierbar als PWA, Service Worker aktiv).
-- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.9.2.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
+- **Windows-Setup:** Run öffnen → Artifacts → `Phytops-Setup` (enthält `Phytops-Setup-1.11.0.exe`). Bei einem veröffentlichten *Release* wird die Datei zusätzlich daran angehängt.
 
 ## 2. Installation unter Windows (nur durch Administrator)
 - Der Installer verlangt Administratorrechte (UAC) und installiert **für alle Benutzer** (`C:\Program Files\Phytops ERP`, Verknüpfungen auf allen Desktops/Startmenüs). So kann der Admin den Client für Anwender bereitstellen.
-- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.9.2.exe /S` (optional `/D=C:\Pfad`).
+- Stille Installation (Software-Verteilung, GPO): `Phytops-Setup-1.11.0.exe /S` (optional `/D=C:\Pfad`).
 - **Verschlüsselung:** Die Daten jedes Windows-Benutzers liegen in `%APPDATA%\Phytops ERP\data` und werden mit Windows DPAPI verschlüsselt. Sie sind nur unter dem jeweiligen Windows-Konto lesbar. Zusätzlich sind Passwörter gesalzen gehasht und das Audit-Protokoll per Hashkette gesichert.
 - Der Installer ist **nicht signiert**. SmartScreen meldet „Unbekannter Herausgeber“ → „Weitere Informationen → Trotzdem ausführen“. Für den Produktivbetrieb empfiehlt sich ein Code-Signing-Zertifikat.
 - Deinstallation entfernt die Daten nicht (bewusst).
@@ -198,7 +198,7 @@ Stammdaten → Dokumente. Ablage beliebiger Dokumente (PDF, Bilder, Office, XML 
 - **Rapid Start** kennt jede Tabelle (Import und Export) sowie die neuen Artikel- und Partnerspalten (Referenzen immer über den Code).
 - Bestehende Daten werden beim Update automatisch auf die Tabellen abgebildet (fehlende Codes werden angelegt).
 
-## Testdaten löschen – Start in den Echtbetrieb (ab Version 1.9.2)
+## Testdaten löschen – Start in den Echtbetrieb (ab Version 1.11.0)
 Administration → Daten & Sicherung → **Testdaten löschen – Einrichtung behalten** (Recht „Datensicherung/Zurücksetzen“). Ablauf: Meldung bestätigen, wählen ob Lagerorte/-plätze mitgelöscht werden, zur Bestätigung **LEEREN** eintippen.
 - **Gelöscht:** Artikel, Kunden, Lieferanten, Bestellungen, Aufträge, Rechnungen, Chargen, Bestände, Sachposten, Bank, Anlagen, Inventuren, Dokumente samt Dateien, Testprotokolle und der Audit Trail. Nummernkreise beginnen wieder bei 1 (erster Artikel A-1001).
 - **Erhalten:** Benutzer samt Passwörtern, Rollen, Einstellungen (Firma, Mail, E-Rechnung, Freigaben), alle Stammdatentabellen, Kostenstellen, Webhooks und – wenn gewünscht – Lagerorte und Lagerplätze.
@@ -214,3 +214,27 @@ Kontrolle → **Testautomation** (Recht „Systemeinstellungen“, also Administ
 - **Nachweis:** „Prüfbericht (Druck/PDF)“ mit Programmversion, Ergebnis, Prüfsumme und Unterschriftenfeld; „Ergebnis (CSV)“.
 - **Systemprüfung am echten Bestand** (nur lesend): Audit-Kette, Integrität, Bilanz, Soll = Haben, Lagerwert = Bestandskonten.
 - **Grenzen:** Die Testautomation ersetzt keine formale Validierung (IQ/OQ/PQ), sie liefert einen automatisierten Nachweis, dass die Geschäftslogik wie spezifiziert arbeitet. Sie prüft die Logik, nicht jede Bildschirmmaske. Dokumentenablage (DMS) und Bilder sind darin nicht enthalten. Für Entwickler laufen dieselben Szenarien als `node tests/testauto.test.js` in der Pipeline; die Browser-Prüfung der Oberflächen steht in `tests/e2e*.js` (benötigt Playwright, nicht Teil des Windows-Programms).
+
+## Belegarchiv (ab Version 1.10.0)
+
+Wie in Microsoft Dynamics BC zeigen die Listen **Bestellungen, Wareneingänge, Eingangsrechnungen, Kundenaufträge, Lieferungen, Ausgangsrechnungen, Gutschriften, Retouren und Fertigungsaufträge** nur noch **offene** Belege. Erledigte Belege liegen je Belegart in einem eigenen Bereich unter **Belegarchiv** (links in der Navigation). Es wird nichts kopiert – die Zuordnung ergibt sich aus dem Belegstatus; Archivseiten sind reine Anzeige (Beleg öffnen, Audit, Druck wie gewohnt).
+
+Standardregel („Sofort nach Buchung“): Wareneingang, Lieferung, Gutschrift, Retoure und gebuchte Rechnungen sind sofort im Archiv; Bestellungen und Kundenaufträge, sobald sie abgeschlossen (geliefert **und** berechnet) oder storniert sind; Fertigungsaufträge nach Abschluss. Rechnungen, die noch auf Freigabe warten, bleiben offen.
+Alternative Regel („Erst nach vollständiger Folgebearbeitung“, Administration → System → Belegarchiv): Wareneingang/Lieferung wandern erst ins Archiv, wenn Bestellung/Auftrag abgeschlossen sind; Rechnungen erst, wenn vollständig bezahlt.
+
+## Prozess-Automat (ab Version 1.10.0)
+
+Kontrolle → **Prozess-Automat** (nur Administrator, Recht „Prozess-Automat ausführen“). Hier klicken Sie eine Prozessfolge zusammen und spielen sie **echt** durch – die Datensätze bleiben danach sichtbar:
+
+1. Vorlage „kompletter Durchlauf“ laden oder Schritte einzeln hinzufügen/verschieben/löschen: Artikel → Lieferant → Bestellung (+Freigabe) → Wareneingang → QS-Freigabe → Eingangsrechnung → Zahlung → Kunde → Kundenauftrag (+Freigabe) → Lieferung (FEFO) → Ausgangsrechnung → Zahlungseingang.
+2. **Variable Daten:** Artikel, Lieferant und Kunde lassen sich *neu anlegen* (Name leer = automatisch „[AUTO] …“), *vorhandene wählen* oder *zufällig vorhandene* nehmen; Mengen und Preise sind je Schritt einstellbar.
+3. **Kontrollen überspringen** (Schalter): Freigaben, Vier-Augen-Prinzip, E-Signatur und Rechteprüfung werden nur für diesen Durchlauf umgangen. Jede Aktion steht im Audit Trail mit „[Prozess-Automat]“. Ohne den Schalter gelten alle Kontrollen – Schritte, die eine Freigabe brauchen, melden dann den Fehler im Log.
+4. Ergebnis: Protokoll je Schritt (✓/✗) mit Links auf die erzeugten Datensätze. Szenarien lassen sich speichern und wieder laden.
+5. Sind noch keine Standardlagerorte hinterlegt, legt der Wareneingang-Schritt „AUTO-QUA“ und „AUTO-LAG“ an.
+6. Aufräumen nach dem Test: Administration → Daten & Sicherung → **Testdaten löschen – Einrichtung behalten**.
+
+**Testautomation (Systemtests)** ist etwas anderes: 45 Prüfszenarien laufen in einer abgetrennten Testumgebung mit Demodaten und hinterlassen keine Datensätze (Buchungslogik, Rechte, Integrität, E-Rechnung, Migration).
+
+## Einzelplatz oder Server (ab Version 1.11.0)
+
+Phytops läuft wahlweise lokal (Einzelplatz) oder im Mehrbenutzerbetrieb gegen einen zentralen Phytops-Server mit SQL Server. Einrichtung, Betrieb und Grenzen: siehe **SERVER.md**. Auf der Anmeldemaske zeigt „Betriebsart“ an, wohin die App verbunden ist; dort lässt sich die Serveradresse eintragen oder wieder auf Einzelplatz umstellen.

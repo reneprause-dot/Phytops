@@ -1,6 +1,6 @@
 {
   "name": "phytops",
-  "version": "1.9.2",
+  "version": "1.11.0",
   "description": "Phytops ERP – B2B-ERP für Import und Vertrieb von Medizinalcannabis",
   "main": "electron/main.js",
   "author": "Phytops",
@@ -8,21 +8,68 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node tests/run-core.js && node tests/run-fibu.js && node tests/migration.test.js && node tests/md.test.js && node tests/hook.test.js && node tests/testauto.test.js && node tests/rapid.test.js && node tests/smtp.test.js && node tests/einv.test.js /tmp/einv && node tests/kosit.test.js",
-    "dist": "electron-builder --win nsis --x64 --publish never"
+    "test": "node tests/run-core.js && node tests/run-fibu.js && node tests/migration.test.js && node tests/md.test.js && node tests/proc.test.js && node tests/server.test.js && node tests/hook.test.js && node tests/testauto.test.js && node tests/rapid.test.js && node tests/smtp.test.js && node tests/einv.test.js /tmp/einv && node tests/kosit.test.js",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "server": "node server/server.js"
   },
-  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
   "build": {
     "appId": "de.phytops.erp",
     "productName": "Phytops ERP",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["electron/**", "app/**", "package.json"],
-    "extraResources": [{ "from": "kosit", "to": "kosit", "filter": ["**/*"] }],
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "app/**",
+      "server/**",
+      "!server/tools/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "kosit",
+        "to": "kosit",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "server/tools",
+        "to": "server",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
     "nsis": {
-      "oneClick": false, "perMachine": true, "allowElevation": true, "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Phytops ERP",
-      "deleteAppDataOnUninstall": false, "artifactName": "Phytops-Setup-${version}.${ext}"
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Phytops ERP",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Phytops-Setup-${version}.${ext}"
     }
+  },
+  "dependencies": {
+    "mssql": "^11.0.1"
   }
 }
